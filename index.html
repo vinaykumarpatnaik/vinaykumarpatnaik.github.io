@@ -76,7 +76,6 @@
   /* Sections */
   section{padding-block:var(--s12)}
   h2{font-size:clamp(32px,5vw,var(--t-2xl));line-height:1.07;letter-spacing:-0.03em;font-weight:800;margin-bottom:var(--s2);text-wrap:balance}
-  h2.spaced{margin-bottom:var(--s6)}
   .lede{font-size:var(--t-md);line-height:1.43;color:var(--muted);max-width:40ch;margin-bottom:var(--s6)}
 
   /* Bento */
@@ -90,6 +89,17 @@
   .tile.night p{color:var(--night-muted);max-width:60ch;text-wrap:pretty}
   .tile.night h3{font-size:clamp(32px,4.6vw,var(--t-xl));line-height:1.1;max-width:16ch;margin-bottom:var(--s2)}
   .stat{font-size:clamp(40px,5vw,var(--t-2xl));white-space:nowrap;font-weight:800;letter-spacing:-0.05em;line-height:1;margin-bottom:var(--s3);color:var(--link)}
+
+  .tile.store h3{font-size:clamp(32px,4.6vw,var(--t-xl));line-height:1.1;max-width:16ch}
+  .tile.night h3,.tile.store h3{color:var(--muted)}
+  .tile.night h3{color:var(--night-muted)}
+  .tile h3 span{display:block}
+  .tile.night h3 span{color:var(--night-ink)}
+  .tile.store h3 span{color:var(--ink)}
+  .parts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);margin-top:var(--s5)}
+  .parts li{border-top:1px solid var(--hair);padding-top:var(--s3)}
+  .parts b{display:block;font-size:var(--t-md);line-height:1.33;font-weight:700;letter-spacing:-0.02em}
+  .parts span{display:block;margin-top:var(--s1);color:var(--muted);max-width:26ch;text-wrap:balance}
 
   /* Order journey: pick a fulfillment method, see its three stops. */
   .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:var(--s6);border-bottom:1px solid var(--night-line)}
@@ -155,6 +165,7 @@
     .skills{grid-template-columns:repeat(2,minmax(0,1fr))}
     .cards,.cards.two{grid-template-columns:minmax(0,1fr)}
     .group + .group{margin-top:var(--s6)}
+    .parts{grid-template-columns:minmax(0,1fr);gap:var(--s3);margin-top:var(--s4)}
     .modes{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s2);border-bottom:0}
     .modes button{border-bottom:1px solid var(--night-line);margin:0;padding:0;font-size:var(--t-sm)}
     .stops{grid-template-columns:minmax(0,1fr);row-gap:var(--s4);margin-top:var(--s5)}
@@ -171,8 +182,7 @@
     .hero{padding-block:var(--s8)}
     section{padding-block:var(--s8)}
     footer{padding-block:var(--s8) var(--s6)}
-    h2.spaced{margin-bottom:var(--s6)}
-  .lede{font-size:19px;margin-bottom:var(--s4)}
+    .lede{font-size:19px;margin-bottom:var(--s4)}
   }
 </style>
 </head>
@@ -203,12 +213,13 @@
   </header>
 
   <section id="work" class="wrap" aria-labelledby="work-h">
-    <h2 id="work-h" class="spaced">Current work</h2>
+    <h2 id="work-h">Current work</h2>
+    <p class="lede">Leading retail engineering at Alo, in the US and abroad. It has two parts: omnichannel and in-store.</p>
 
     <div class="grid">
       <article class="tile night s6">
-        <h3>Digital and retail, working as one.</h3>
-        <p>Leading retail engineering at Alo, with omnichannel at the center: one experience for customers, whether they shop online or in a store, in the US and abroad. The point-of-sale and in-store systems underneath are part of the same job.</p>
+        <h3><span>Omnichannel.</span> Digital and retail, working as one.</h3>
+        <p>One experience for customers, whether they shop online or in a store.</p>
         <div class="modes" role="group" aria-label="Choose how an order is fulfilled">
           <button type="button" aria-pressed="true">Same-day delivery</button>
           <button type="button" aria-pressed="false">Pick up in store</button>
@@ -220,6 +231,14 @@
           <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 7h32l4 11H4zM8 18v23h32V18M19 41V28h10v13"/></svg><b>Packed in store</b><span>A nearby store picks and packs it.</span></li>
           <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 23 24 7l19 16M10 19v22h28V19M20 41V29h8v12"/></svg><b>Home the same day</b><span>A courier takes it from store to door.</span></li>
         </ol>
+      </article>
+      <article class="tile store s6">
+        <h3><span>In-store.</span> The systems a store runs on.</h3>
+        <ul class="parts">
+          <li><b>Point of sale</b><span>Where store teams serve and check out customers.</span></li>
+          <li><b>Store systems</b><span>The tools behind daily store operations.</span></li>
+          <li><b>Inventory</b><span>Every inbound and outbound flow to stores.</span></li>
+        </ul>
       </article>
 
       <article class="tile s3">
@@ -234,12 +253,7 @@
         <p>Engineering lead for Alo's global retail expansion, bringing store technology and omnichannel to each new market on a tight timeline.</p>
       </article>
 
-      <article class="tile s3">
-        <h3>Retail inventory, in and out</h3>
-        <p>Retail inventory management, including every inbound and outbound flow to stores.</p>
-      </article>
-
-      <article class="tile s3">
+      <article class="tile s6">
         <h3>Built to scale</h3>
         <p>Breaking the retail monolith into independently deployable microservices on AWS, managed in Terraform.</p>
       </article>
@@ -255,7 +269,7 @@
         <div>
           <h3>Lead Software Engineer</h3>
           <div class="org">Alo Yoga, San Ramon, CA</div>
-          <p>Retail engineering across omnichannel, stores and pricing, plus the technology behind Alo's global expansion, detailed under Current work. Also set design standards, run design reviews and mentor engineers.</p>
+          <p>Retail engineering across omnichannel, in-store and pricing, plus the technology behind Alo's global expansion, detailed under Current work. Also set design standards, run design reviews and mentor engineers.</p>
         </div>
       </li>
       <li class="row">
