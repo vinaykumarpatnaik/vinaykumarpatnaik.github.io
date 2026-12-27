@@ -53,11 +53,10 @@
   nav ul a{display:block;color:var(--ink);opacity:.72;font-size:var(--t-sm);font-weight:500;line-height:var(--s6)}
   nav ul a:hover{opacity:1;text-decoration:none}
 
-  /* Hero: plain background, large type, three facts under a hairline. */
+  /* Hero: photo, headline, one line, two buttons. */
   .hero{text-align:center;padding-block:var(--s12) var(--s10)}
   .avatar{display:block;width:128px;height:128px;border-radius:50%;margin:0 auto var(--s3)}
-  .hero .role{font-size:var(--t-md);font-weight:600;color:var(--muted);text-wrap:balance}
-  .hero h1{font-size:clamp(44px,7.5vw,72px);line-height:1.04;letter-spacing:-0.035em;font-weight:800;max-width:15ch;margin:var(--s2) auto 0;text-wrap:balance}
+  .hero h1{font-size:clamp(44px,7.5vw,72px);line-height:1.04;letter-spacing:-0.035em;font-weight:800;max-width:15ch;margin:0 auto;text-wrap:balance}
   .hero .sub{font-size:clamp(19px,2.4vw,var(--t-md));line-height:1.4;color:var(--muted);max-width:40ch;margin:var(--s3) auto 0;text-wrap:balance}
   .ctas{margin-top:var(--s5);display:flex;gap:var(--s2);justify-content:center;flex-wrap:wrap}
   .btn{display:inline-flex;align-items:center;min-height:var(--s6);padding:0 var(--s3);border-radius:980px;font-size:var(--t-base);font-weight:500}
@@ -66,25 +65,18 @@
   .btn-primary:hover{background:var(--cta-hover)}
   .btn-ghost{color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
   .btn-ghost:hover{background:var(--tag)}
-  .role .nw{white-space:nowrap}
-  .facts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px;margin:var(--s10) auto 0;border-top:1px solid var(--hair)}
-  .facts li{padding:var(--s3) var(--s3) 0;text-align:center}
-  .facts li + li{border-left:1px solid var(--hair)}
-  .facts b{display:block;font-size:var(--t-xl);line-height:1.1;font-weight:800;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .facts span{display:block;margin-top:var(--s1);font-size:var(--t-sm);line-height:1.43;color:var(--muted);text-wrap:balance}
   @media (prefers-reduced-motion:no-preference){
     .hero > *{opacity:0;transform:translateY(16px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
     .hero > :nth-child(2){animation-delay:.08s}
     .hero > :nth-child(3){animation-delay:.16s}
     .hero > :nth-child(4){animation-delay:.24s}
-    .hero > :nth-child(5){animation-delay:.32s}
-    .hero > :nth-child(6){animation-delay:.44s}
     @keyframes rise{to{opacity:1;transform:none}}
   }
 
   /* Sections */
   section{padding-block:var(--s12)}
   h2{font-size:clamp(32px,5vw,var(--t-2xl));line-height:1.07;letter-spacing:-0.03em;font-weight:800;margin-bottom:var(--s2);text-wrap:balance}
+  h2.spaced{margin-bottom:var(--s6)}
   .lede{font-size:var(--t-md);line-height:1.43;color:var(--muted);max-width:40ch;margin-bottom:var(--s6)}
 
   /* Bento */
@@ -97,7 +89,7 @@
   @media (prefers-color-scheme:dark){.tile.night{box-shadow:inset 0 0 0 1px var(--night-line)}}
   .tile.night p{color:var(--night-muted);max-width:60ch}
   .tile.night h3{font-size:clamp(32px,4.6vw,var(--t-xl));line-height:1.1;max-width:16ch;margin-bottom:var(--s2)}
-  .stat{font-size:clamp(48px,7vw,var(--t-3xl));font-weight:800;letter-spacing:-0.05em;line-height:1;margin-bottom:var(--s3);color:var(--link)}
+  .stat{font-size:clamp(40px,5vw,var(--t-2xl));white-space:nowrap;font-weight:800;letter-spacing:-0.05em;line-height:1;margin-bottom:var(--s3);color:var(--link)}
 
   /* Omnichannel diagram */
   .omni{margin-top:var(--s6);display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
@@ -165,21 +157,15 @@
     .core{margin:0}
   }
   @media (max-width:640px){
-    .role .dot{display:none}
-    .role{font-size:var(--t-base)}
-    .role .nw{display:block}
-    .facts{grid-template-columns:minmax(0,1fr);max-width:360px;margin-top:var(--s8)}
-    .facts li{padding:var(--s2) 0}
-    .facts li + li{border-left:0;border-top:1px solid var(--hair)}
-    .facts b{font-size:var(--t-lg)}
-  }
+            }
   @media (max-width:560px){
     nav ul li:nth-child(n+3){display:none}
     .skills{grid-template-columns:minmax(0,1fr)}
     .hero{padding-block:var(--s8)}
     section{padding-block:var(--s8)}
     footer{padding-block:var(--s8) var(--s6)}
-    .lede{font-size:19px;margin-bottom:var(--s4)}
+    h2.spaced{margin-bottom:var(--s6)}
+  .lede{font-size:19px;margin-bottom:var(--s4)}
   }
 </style>
 </head>
@@ -201,28 +187,21 @@
 <main id="top">
   <header class="hero wrap">
     <img class="avatar" src="images/avatar.png" width="128" height="128" alt="Portrait of Vinay Kumar Patnaik">
-    <p class="role"><span class="nw">Lead Software Engineer at Alo Yoga</span><span class="dot"> · </span><span class="nw">4+ years in retail and data systems</span></p>
     <h1>I design and build scalable systems.</h1>
-    <p class="sub">Right now that means retail at Alo Yoga: store point of sale, omnichannel fulfillment, inventory and pricing across countries.</p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="mailto:vinaykumarpatnaik@gmail.com">Get in touch</a>
-        <a class="btn btn-ghost" href="#experience">See my experience</a>
-      </div>
-      <ul class="facts" aria-label="Highlights">
-        <li><b>~8</b><span>New countries launched in one fiscal year</span></li>
-        <li><b>Every price</b><span>Online and in store, runs through a service I built</span></li>
-        <li><b>45 → 2 min</b><span>Price upload per country, now 12 countries at once</span></li>
-      </ul>
+    <p class="sub">I'm a Lead Software Engineer at Alo Yoga, with 4+ years in retail and data systems.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="mailto:vinaykumarpatnaik@gmail.com">Get in touch</a>
+      <a class="btn btn-ghost" href="#experience">See my experience</a>
+    </div>
   </header>
 
   <section id="work" class="wrap" aria-labelledby="work-h">
-    <h2 id="work-h">What I work on</h2>
-    <p class="lede">I lead retail engineering at Alo Yoga and own the design of the systems our stores run on.</p>
+    <h2 id="work-h" class="spaced">What I work on</h2>
 
     <div class="grid">
       <article class="tile night s6">
         <h3>One store, every way to shop.</h3>
-        <p>I lead retail engineering at Alo and the technology behind its international expansion. My scope covers everything our stores run on: point-of-sale and store systems, plus the omnichannel services that connect stores with online customers, including same-day delivery, buy online pick up in store, ship from store and ship to store, in the US and internationally.</p>
+        <p>I lead retail engineering at Alo and the technology behind its international expansion. That covers everything our stores run on: point-of-sale and store systems, and the omnichannel services that connect stores with online customers, in the US and abroad.</p>
         <div class="omni" aria-hidden="true">
           <div class="chans left"><span class="chan">Store point of sale</span><span class="chan">Store inventory</span></div>
           <div class="core">Omnichannel services<small>Connecting online<br>and store customers</small></div>
@@ -231,13 +210,15 @@
       </article>
 
       <article class="tile s3">
+        <div class="stat">45 → 2 min</div>
         <h3>Pricing for all of Alo</h3>
-        <p>Every Alo price, online and in store, goes through a service I built. Uploads used to take 45 minutes per country; with multithreading and semaphore-based concurrency, 12 countries now finish in 2 minutes.</p>
+        <p>Every Alo price, online and in store, goes through a service I built. Uploads took 45 minutes for one country; with multithreading and semaphores, all 12 now finish in 2 minutes.</p>
       </article>
 
       <article class="tile s3">
-        <h3>Countries in one fiscal year</h3>
-        <p>I lead the engineering side of Alo's global retail expansion, bringing store technology and international omnichannel to nearly eight new countries on a tight timeline.</p>
+        <div class="stat">~8</div>
+        <h3>New countries in one fiscal year</h3>
+        <p>I lead the engineering side of Alo's global retail expansion, bringing store technology and omnichannel to each new market on a tight timeline.</p>
       </article>
 
       <article class="tile s3">
@@ -261,14 +242,7 @@
         <div>
           <h3>Lead Software Engineer</h3>
           <div class="org">Alo Yoga, San Ramon, CA</div>
-          <ul>
-            <li>Lead retail engineering for Alo's stores: point of sale, plus omnichannel services for same-day delivery, buy online pick up in store, ship from store and ship to store.</li>
-            <li>Lead the engineering side of Alo's global retail expansion, launching store technology and international omnichannel in nearly eight countries in one fiscal year.</li>
-            <li>Built and own the pricing service behind every Alo price, online and in store. Multithreading and semaphores cut uploads from 45 minutes per country to 2 minutes for 12 countries.</li>
-            <li>Own retail inventory management, including all inbound and outbound flows to stores.</li>
-            <li>Own system design for retail systems and lead the move to microservices on Terraform-managed AWS.</li>
-            <li>Set design standards, run design reviews and mentor engineers.</li>
-          </ul>
+          <p>I lead retail engineering and the technology behind Alo's global expansion, covered in more detail under What I work on. I also set design standards, run design reviews and mentor engineers.</p>
         </div>
       </li>
       <li class="row">
