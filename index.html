@@ -87,21 +87,24 @@
   .s6{grid-column:span 6}.s4{grid-column:span 4}.s3{grid-column:span 3}.s2{grid-column:span 2}
   .tile.night{background:var(--night);color:var(--night-ink)}
   @media (prefers-color-scheme:dark){.tile.night{box-shadow:inset 0 0 0 1px var(--night-line)}}
-  .tile.night p{color:var(--night-muted);max-width:60ch}
+  .tile.night p{color:var(--night-muted);max-width:60ch;text-wrap:pretty}
   .tile.night h3{font-size:clamp(32px,4.6vw,var(--t-xl));line-height:1.1;max-width:16ch;margin-bottom:var(--s2)}
   .stat{font-size:clamp(40px,5vw,var(--t-2xl));white-space:nowrap;font-weight:800;letter-spacing:-0.05em;line-height:1;margin-bottom:var(--s3);color:var(--link)}
 
-  /* Omnichannel flow: customers, store systems, fulfillment. Connectors are drawn by script between real element edges. */
-  .flow{position:relative;margin-top:var(--s2);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:var(--s10)}
-  .flow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-  .flow path{fill:none;stroke:var(--night-line);stroke-width:1.5}
-  .col{position:relative;display:grid;gap:var(--s1);list-style:none}
-  .col-h{display:none;font-size:var(--t-sm);font-weight:600;color:var(--night-muted)}
-  .heads{display:grid;grid-template-columns:minmax(0,1fr) 192px minmax(0,1fr);column-gap:var(--s10);margin-top:var(--s6);font-size:var(--t-sm);font-weight:600;color:var(--night-muted)}
-  .heads span:last-child{grid-column:3}
-  .pill{border:1px solid var(--night-line);border-radius:980px;padding:var(--s1) var(--s2);font-size:var(--t-sm);line-height:var(--s3);color:var(--night-ink);text-align:center;background:var(--night)}
-  .hub{position:relative;width:192px;height:192px;border-radius:50%;display:grid;place-content:center;text-align:center;padding:var(--s3);background:#0071e3;color:#fff;font-size:var(--t-base);font-weight:700;line-height:1.3}
-  .hub small{display:block;font-size:var(--t-sm);font-weight:500;color:rgba(255,255,255,.8);margin-top:var(--s1);line-height:1.43}
+  /* Order journey: pick a fulfillment method, see its three stops. */
+  .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:var(--s6);border-bottom:1px solid var(--night-line)}
+  .modes button{font:inherit;font-weight:600;letter-spacing:inherit;color:var(--night-muted);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:var(--s6);padding:0 0 var(--s1);text-align:left;cursor:pointer}
+  @media (hover:hover){.modes button:hover{color:var(--night-ink)}}
+  .modes button[aria-pressed=true]{color:var(--night-ink);border-bottom-color:#2997ff}
+  .modes button:focus-visible{outline-color:#2997ff}
+  .stops{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--s6)}
+  .stops li{position:relative;padding-right:var(--s4)}
+  .stops li:not(:last-child)::before{content:"";position:absolute;top:var(--s3);left:var(--s8);right:var(--s2);height:1px;background:var(--night-line)}
+  .stops svg{display:block;width:var(--s6);height:var(--s6);fill:none;stroke:#2997ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .stops b{display:block;margin-top:var(--s3);font-size:var(--t-md);line-height:1.33;font-weight:700;letter-spacing:-0.02em}
+  .stops span{display:block;margin-top:var(--s1);color:var(--night-muted);max-width:26ch;text-wrap:balance}
+  .stops li:first-child svg{margin-left:-10px}
+  .stops li:not(:first-child) svg{margin-left:-3px}
 
   /* Ruled rows: experience, education, awards */
   .rows{list-style:none;border-top:1px solid var(--hair)}
@@ -152,12 +155,13 @@
     .skills{grid-template-columns:repeat(2,minmax(0,1fr))}
     .cards,.cards.two{grid-template-columns:minmax(0,1fr)}
     .group + .group{margin-top:var(--s6)}
-    .flow{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:var(--s6)}
-    .col{width:100%;max-width:400px;grid-template-columns:repeat(2,minmax(0,1fr))}
-    .col-h{display:block;grid-column:1/-1;text-align:center}
-    .heads{display:none}
-    .flow{margin-top:var(--s6)}
-    .col{gap:var(--s2)}
+    .modes{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s2);border-bottom:0}
+    .modes button{border-bottom:1px solid var(--night-line);margin:0;padding:0;font-size:var(--t-sm)}
+    .stops{grid-template-columns:minmax(0,1fr);row-gap:var(--s4);margin-top:var(--s5)}
+    .stops li{padding:0 0 0 var(--s8);min-height:var(--s10)}
+    .stops li svg,.stops li:first-child svg,.stops li:not(:first-child) svg{position:absolute;left:0;top:0;margin-left:0}
+    .stops b{margin-top:0}
+    .stops li:not(:last-child)::before{top:56px;bottom:-24px;left:var(--s3);right:auto;width:1px;height:auto}
   }
   @media (max-width:640px){
             }
@@ -203,26 +207,19 @@
 
     <div class="grid">
       <article class="tile night s6">
-        <h3>One store, every way to shop.</h3>
-        <p>Retail engineering at Alo and the technology behind its international expansion: point-of-sale and store systems, and the omnichannel services that connect stores with online customers, in the US and abroad.</p>
-        <div class="heads" aria-hidden="true"><span>Customers</span><span>Fulfillment</span></div>
-        <div class="flow" id="flow">
-          <svg aria-hidden="true"></svg>
-          <ul class="col" data-side="in" aria-label="Customers">
-            <li class="col-h" aria-hidden="true">Customers</li>
-            <li class="pill">Online</li>
-            <li class="pill">In store</li>
-          </ul>
-          <div class="hub" data-hub>Store systems<small>Point of sale, inventory and omnichannel services</small></div>
-          <ul class="col" data-side="out" aria-label="Ways to fulfill an order">
-            <li class="col-h" aria-hidden="true">Fulfillment</li>
-            <li class="pill">Same-day delivery</li>
-            <li class="pill">Pick up in store</li>
-            <li class="pill">Ship from store</li>
-            <li class="pill">Ship to store</li>
-          </ul>
+        <h3>Digital and retail, working as one.</h3>
+        <p>Leading retail engineering at Alo, in the US and abroad: the point-of-sale and store systems, and the omnichannel services that connect online customers with stores.</p>
+        <div class="modes" role="group" aria-label="Choose how an order is fulfilled">
+          <button type="button" aria-pressed="true">Same-day delivery</button>
+          <button type="button" aria-pressed="false">Pick up in store</button>
+          <button type="button" aria-pressed="false">Ship from store</button>
+          <button type="button" aria-pressed="false">Ship to store</button>
         </div>
-        </div>
+        <ol class="stops" id="stops" aria-live="polite">
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 5h16a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM21 37h6"/></svg><b>Ordered online</b><span>The customer chooses same-day delivery.</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 7h32l4 11H4zM8 18v23h32V18M19 41V28h10v13"/></svg><b>Packed in store</b><span>A nearby store picks and packs it.</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 23 24 7l19 16M10 19v22h28V19M20 41V29h8v12"/></svg><b>Home the same day</b><span>A courier takes it from store to door.</span></li>
+        </ol>
       </article>
 
       <article class="tile s3">
@@ -454,37 +451,24 @@
 
 <script>
 {
-  const flow=document.getElementById('flow');
-  if(flow){
-    const svg=flow.querySelector('svg'), hub=flow.querySelector('[data-hub]');
-    const draw=()=>{
-      const f=flow.getBoundingClientRect(), h=hub.getBoundingClientRect();
-      const stacked=getComputedStyle(flow).gridTemplateColumns.split(' ').length===1;
-      const hx=h.left+h.width/2-f.left, hy=h.top+h.height/2-f.top, r=h.width/2;
-      let d='';
-      flow.querySelectorAll('.col').forEach(col=>{
-        const into=col.dataset.side==='in';
-        col.querySelectorAll('.pill').forEach(p=>{
-          const b=p.getBoundingClientRect();
-          let x1,y1,x2,y2;
-          if(stacked){ return; }else{
-            y1=b.top+b.height/2-f.top; x1=into?b.right-f.left:b.left-f.left;
-            const dy=y1-hy, ang=Math.asin(Math.max(-0.9,Math.min(0.9,dy/r)));
-            x2=hx+(into?-1:1)*r*Math.cos(ang); y2=hy+r*Math.sin(ang);
-            const m=(x1+x2)/2; d+=`M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}`;
-          }
-        });
-      });
-      if(stacked){
-        const cin=flow.querySelector('[data-side=in]').getBoundingClientRect();
-        const cout=flow.querySelector('[data-side=out] .col-h').getBoundingClientRect();
-        d=`M${hx},${cin.bottom-f.top+8}V${hy-r-8}M${hx},${hy+r+8}V${cout.top-f.top-8}`;
-      }
-      svg.innerHTML=`<path d="${d}"/>`;
-    };
-    new ResizeObserver(draw).observe(flow);
-    if(document.fonts)document.fonts.ready.then(draw);
-  }
+  const home='M5 23 24 7l19 16M10 19v22h28V19M20 41V29h8v12';
+  const bag='M9 15h30l3 27H6zM17 20v-7a7 7 0 0 1 14 0v7';
+  const modes=[
+    [['Ordered online','The customer chooses same-day delivery.'],['Packed in store','A nearby store picks and packs it.'],['Home the same day','A courier takes it from store to door.',home]],
+    [['Ordered online','The customer chooses a store for pickup.'],['Set aside in store','That store picks it from its own stock.'],['Collected in store','The customer picks it up when it is ready.',bag]],
+    [['Ordered online','The customer chooses standard delivery.'],['Shipped from a store','A store with stock packs it and hands it to a carrier.'],['Delivered home','It arrives like any other parcel.',home]],
+    [['Ordered online','The customer chooses a store to send it to.'],['Received in store','It ships to that store from another location.'],['Collected in store','The customer picks it up when it arrives.',bag]]
+  ];
+  const buttons=[...document.querySelectorAll('.modes button')], stops=[...document.querySelectorAll('#stops li')];
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+    buttons.forEach(x=>x.setAttribute('aria-pressed',x===button));
+    stops.forEach((li,k)=>{
+      const [title,text,icon]=modes[i][k];
+      li.querySelector('b').textContent=title;
+      li.querySelector('span').textContent=text;
+      if(icon)li.querySelector('path').setAttribute('d',icon);
+    });
+  }));
 }
 </script>
 </body>
