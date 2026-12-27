@@ -419,7 +419,7 @@ function paint(state, run, t) {
     r.shown = key;
     r.fill.style.width = (100 * done / r.total) + '%';
     r.num.textContent = done + ' / ' + r.total;
-    r.st.textContent = s; r.st.dataset.s = s;
+    r.st.textContent = s.charAt(0).toUpperCase() + s.slice(1); r.st.dataset.s = s;
   });
   $('inUse').textContent = state.inUse;
   const dots = $('permitDots').children;
