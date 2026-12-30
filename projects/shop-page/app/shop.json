@@ -1,0 +1,206 @@
+{
+  "demo": true,
+  "name": "Pretend Kitchen",
+  "tagline": "Rice bowls and hot flatbreads, from a kitchen that does not exist.",
+  "whatsapp": "0000000000",
+  "siteUrl": "",
+  "accent": "blue",
+  "currency": "USD",
+  "locale": "en-US",
+  "timeZone": "America/Los_Angeles",
+  "contact": {
+    "phone": "000 000 0000",
+    "email": "hello@example.com",
+    "address": "1 Example Street, Sampletown"
+  },
+  "hours": {
+    "monday": "closed",
+    "tuesday": "11:30-21:00",
+    "wednesday": "11:30-21:00",
+    "thursday": "11:30-21:00",
+    "friday": "11:30-15:00, 17:00-01:00",
+    "saturday": "12:00-01:00",
+    "sunday": "12:00-20:00"
+  },
+  "ordering": {
+    "minutesNeeded": 25,
+    "slotMinutes": 15,
+    "daysAhead": 2
+  },
+  "pickup": {
+    "available": true,
+    "note": "Collect from the counter and give your name."
+  },
+  "delivery": {
+    "available": true,
+    "fee": "3.50",
+    "minimum": "20.00",
+    "note": "Within 3 miles of the shop."
+  },
+  "allergenNote": "Everything is made in one small kitchen that handles nuts, milk, egg, wheat, soy and sesame. Tell us about any allergy before you order.",
+  "menu": [
+    {
+      "category": "Bowls",
+      "items": [
+        {
+          "name": "Smoky aubergine bowl",
+          "description": "Charred aubergine, jasmine rice, soft egg, pickled radish",
+          "price": "12.50",
+          "allergens": "egg, soy, sesame",
+          "drawing": "bowl",
+          "options": [
+            {
+              "name": "Size",
+              "pick": "one",
+              "choices": [
+                {
+                  "name": "Regular"
+                },
+                {
+                  "name": "Large",
+                  "extra": "3.00"
+                }
+              ]
+            },
+            {
+              "name": "Extras",
+              "pick": "any",
+              "choices": [
+                {
+                  "name": "Extra egg",
+                  "extra": "1.50"
+                },
+                {
+                  "name": "Crispy shallots",
+                  "extra": "1.00"
+                },
+                {
+                  "name": "Chilli oil"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Coconut chickpea curry",
+          "description": "Mild turmeric curry, greens, lime, jasmine rice",
+          "price": "11.75",
+          "allergens": "mustard",
+          "drawing": "curry",
+          "options": [
+            {
+              "name": "Size",
+              "pick": "one",
+              "choices": [
+                {
+                  "name": "Regular"
+                },
+                {
+                  "name": "Large",
+                  "extra": "3.00"
+                }
+              ]
+            },
+            {
+              "name": "Heat",
+              "pick": "one",
+              "choices": [
+                {
+                  "name": "Mild"
+                },
+                {
+                  "name": "Medium"
+                },
+                {
+                  "name": "Hot"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lime chicken noodles",
+          "description": "Cold rice noodles, grilled chicken, herbs, crushed peanuts",
+          "price": "13.25",
+          "allergens": "peanut, fish, soy",
+          "drawing": "noodles"
+        }
+      ]
+    },
+    {
+      "category": "Flatbreads",
+      "items": [
+        {
+          "name": "Charred pepper and feta",
+          "description": "Sweet peppers, feta, mint, folded while it is hot",
+          "price": "10.50",
+          "allergens": "wheat, milk",
+          "drawing": "flatbread",
+          "options": [
+            {
+              "name": "Sauce",
+              "pick": "one",
+              "choices": [
+                {
+                  "name": "Garlic yoghurt"
+                },
+                {
+                  "name": "Green chilli"
+                },
+                {
+                  "name": "No sauce"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Spiced lamb",
+          "description": "Minced lamb, tomato, red onion, parsley",
+          "price": "12.00",
+          "allergens": "wheat",
+          "drawing": "kebab"
+        }
+      ]
+    },
+    {
+      "category": "Sides",
+      "items": [
+        {
+          "name": "Crispy potatoes",
+          "description": "Double cooked, sea salt, chives",
+          "price": "5.50",
+          "allergens": "none listed",
+          "drawing": "potatoes"
+        },
+        {
+          "name": "Smashed cucumber",
+          "description": "Rice vinegar, garlic, toasted sesame",
+          "price": "4.75",
+          "allergens": "sesame, soy",
+          "drawing": "salad"
+        }
+      ]
+    },
+    {
+      "category": "Sweet and cold",
+      "items": [
+        {
+          "name": "Mango pudding",
+          "description": "Set mango cream, fresh mango, lime",
+          "price": "6.00",
+          "allergens": "milk",
+          "drawing": "dessert",
+          "soldOut": true
+        },
+        {
+          "name": "Mint lemonade",
+          "description": "Lemon, crushed mint, plenty of ice",
+          "price": "4.25",
+          "allergens": "none listed",
+          "drawing": "cold drink"
+        }
+      ]
+    }
+  ]
+}

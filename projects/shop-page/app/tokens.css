@@ -1,0 +1,57 @@
+/* Vinay's shared style. Projects may change only the "This project" block. */
+@font-face { font-family: Figtree; src: url("fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#fbfbfd, #000000);
+  --surface: light-dark(#ffffff, #1c1c1e);
+  --feature: light-dark(#000000, #1c1c1e);   /* one black feature tile per page */
+  --feature-inner: light-dark(#1c1c1e, #2c2c2e);
+  --on-feature: #f5f5f7;
+  --on-feature-soft: #a1a1a6;
+  --ink: light-dark(#1d1d1f, #f5f5f7);
+  --ink-body: light-dark(#424245, #d2d2d7);
+  --ink-soft: light-dark(#6e6e73, #a1a1a6);
+  --hairline: light-dark(#d2d2d7, #38383a);
+  --blue: #0071e3;                            /* filled buttons */
+  --blue-text: light-dark(#0066cc, #4da3ff);  /* links, icons, key figures */
+  --blue-soft: light-dark(#e3eefb, #10294a);  /* status pills */
+
+  --font: Figtree, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --hero: 800 clamp(2.75rem, 7vw, 4.5rem)/1.04 var(--font);
+  --title: 800 clamp(2rem, 5vw, 3.2rem)/1.07 var(--font);
+  --tile-title: 700 1.75rem/1.15 var(--font);
+  --item-title: 700 1.3125rem/1.25 var(--font);
+  --lede: 400 1.3125rem/1.5 var(--font);
+  --body: 400 1.0625rem/1.5 var(--font);
+  --small: 400 0.875rem/1.45 var(--font);
+  --tight: -0.03em;
+
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px; --s7: 80px; --s8: 120px;
+  --r-tile: 32px; --r-card: 24px; --r-pill: 980px;
+  --width: 1100px;
+}
+/* This project: one lead visual and, only if data needs it, up to three data colours. */
+:root {
+  --blue-hover: #0062c4;
+  --blue-on-dark: #4da3ff;      /* accent text on the black tile, in both light and dark mode */
+  --warn: light-dark(#b3261e, #ff8a80);
+  --row-art: 60px;
+}
+/* The accent list for shop.json. Each is checked for contrast in tests/shop.test.mjs. */
+:root[data-accent="green"]  { --blue: #16794a; --blue-hover: #0f633b; --blue-text: light-dark(#136b41, #5fd39a); --blue-soft: light-dark(#e0f3e9, #113524); --blue-on-dark: #5fd39a; }
+:root[data-accent="teal"]   { --blue: #0b7285; --blue-hover: #085d6d; --blue-text: light-dark(#0a6374, #5cc8dc); --blue-soft: light-dark(#dff2f5, #0c343c); --blue-on-dark: #5cc8dc; }
+:root[data-accent="orange"] { --blue: #b84300; --blue-hover: #9a3800; --blue-text: light-dark(#a83c00, #ff9e61); --blue-soft: light-dark(#fdeadd, #45210c); --blue-on-dark: #ff9e61; }
+:root[data-accent="red"]    { --blue: #c9252d; --blue-hover: #a81c23; --blue-text: light-dark(#b81f27, #ff8d8d); --blue-soft: light-dark(#fde7e7, #471719); --blue-on-dark: #ff8d8d; }
+:root[data-accent="pink"]   { --blue: #c2185b; --blue-hover: #a0124a; --blue-text: light-dark(#ad1450, #ff8fb8); --blue-soft: light-dark(#fce4ec, #47142a); --blue-on-dark: #ff8fb8; }
+/* Older phones do not know light-dark(). They get the light look. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    color-scheme: light; --canvas: #fbfbfd; --surface: #fff; --feature: #000; --feature-inner: #1c1c1e;
+    --ink: #1d1d1f; --ink-body: #424245; --ink-soft: #6e6e73; --hairline: #d2d2d7; --blue-text: #0066cc; --blue-soft: #e3eefb; --warn: #b3261e;
+  }
+  :root[data-accent="green"] { --blue-text: #136b41; --blue-soft: #e0f3e9; }
+  :root[data-accent="teal"] { --blue-text: #0a6374; --blue-soft: #dff2f5; }
+  :root[data-accent="orange"] { --blue-text: #a83c00; --blue-soft: #fdeadd; }
+  :root[data-accent="red"] { --blue-text: #b81f27; --blue-soft: #fde7e7; }
+  :root[data-accent="pink"] { --blue-text: #ad1450; --blue-soft: #fce4ec; }
+}

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Across the Way, demo</title>
+<meta name="description" content="One question a day for two people who are apart. Both answers open together.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.js"></script>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js"></script>
+</head>
+<body>
+<nav class="demo-bar" aria-label="Portfolio"><a href="/">Vinay Kumar Patnaik</a><a href="../">About this demo</a></nav>
+<header class="bar wrap">
+  <a class="wordmark" href="#">
+    <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M5 3q9 5 18 0"/><rect x="2" y="7" width="8" height="11" rx="1"/><rect x="18" y="7" width="8" height="11" rx="1"/></svg>
+    Across the Way
+  </a>
+  <button class="link" id="settings-open" type="button" hidden>Room settings</button>
+</header>
+<p class="wrap note demo-note">Demo with sample data. Mina is fictional, and nothing you type is stored or sent.</p>
+<p id="announce" class="visually-hidden" role="status"></p>
+<noscript><p class="wrap lede">This page needs JavaScript to keep your answers private until both are in.</p></noscript>
+
+<main>
+  <!-- Front page, invitation, and opening a room on another device -->
+  <section id="entry" class="wrap" hidden>
+    <div class="entry-top">
+      <div class="entry-words">
+        <h1 id="entry-title" tabindex="-1"></h1>
+        <p id="entry-lede" class="lede"></p>
+        <form id="entry-form" novalidate>
+          <div id="name-field">
+            <label for="name">Your first name</label>
+            <input id="name" name="name" type="text" autocomplete="given-name" maxlength="48" aria-describedby="entry-note entry-error">
+          </div>
+          <p id="entry-error" class="error" role="alert"></p>
+          <p id="entry-warning" class="warning" hidden></p>
+          <button id="entry-submit" class="button filled" type="submit"></button>
+          <p id="entry-note" class="note"></p>
+        </form>
+      </div>
+      <div class="feature">
+        <div class="feature-in sample">
+          <p class="day">A question like this, every day</p>
+          <p class="question">What small thing went right today?</p>
+          <div class="scene-slot" id="entry-scene"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="my-rooms" class="block" hidden>
+      <h2>Your rooms.</h2>
+      <ul id="room-list" class="rows"></ul>
+    </div>
+
+  </section>
+
+  <!-- The room -->
+  <section id="room" class="wrap" hidden>
+    <p id="connection" class="notice" role="status" hidden></p>
+    <div class="feature">
+      <div class="feature-in stage">
+        <div class="stage-head">
+          <p class="day"><span id="day-label"></span><button id="back-today" class="link" type="button" hidden>Back to today</button></p>
+          <h1 id="question" class="question" tabindex="-1"></h1>
+        </div>
+        <div class="stage-scene">
+          <div class="scene-slot" id="room-scene"></div>
+          <div class="people">
+            <p><strong id="you-name" dir="auto"></strong> <span id="you-status"></span></p>
+            <p><strong id="them-name" dir="auto"></strong> <span id="them-status"></span></p>
+          </div>
+        </div>
+        <div class="stage-work">
+          <form id="composer" novalidate hidden>
+            <label for="answer" id="answer-label">Your answer</label>
+            <textarea id="answer" rows="4" dir="auto" aria-describedby="answer-hint answer-count answer-error"></textarea>
+            <p class="under"><span id="answer-hint"></span><span id="answer-count" class="count"></span></p>
+            <p id="answer-error" class="error" role="alert"></p>
+            <div class="actions"><button id="answer-save" class="button filled" type="submit">Lock in my answer</button><button id="answer-cancel" class="button outlined" type="button" hidden>Keep it as it was</button></div>
+          </form>
+          <div id="waiting" hidden>
+            <p class="who">You wrote</p>
+            <p id="mine-locked" class="words" dir="auto"></p>
+            <p id="waiting-note" class="under"></p>
+            <div class="actions"><button id="answer-edit" class="button outlined" type="button">Change my answer</button></div>
+          </div>
+          <div id="ready" hidden>
+            <p id="ready-note" class="words"></p>
+            <div class="actions"><button id="open-shutters" class="button filled" type="button">Open the shutters</button></div>
+          </div>
+          <div id="opened" hidden>
+            <div><h2 id="mine-title" class="who"></h2><p id="mine-open" class="words" dir="auto"></p></div>
+            <div><h2 id="theirs-title" class="who" dir="auto"></h2><p id="theirs-open" class="words" dir="auto"></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p id="next-note" class="note after-tile"></p>
+    <div id="device-alert" class="invite" hidden>
+      <div><h2>Your place is open on another device.</h2><p>If it is not yours, whoever has it can read and change what you write here. Cancel it.</p></div>
+      <div class="actions"><button id="device-check" class="button outlined" type="button">Check devices</button><button id="device-known" class="button outlined" type="button">It is mine</button></div>
+    </div>
+
+    <div id="invite" class="invite" hidden>
+      <div>
+        <h2>Now send the link.</h2>
+        <p>It lets one person in, once, and works for seven days. Send it only to the person you made this room for.</p>
+        <p id="invite-fallback" hidden><label for="invite-link">Copy this link</label><input id="invite-link" type="text" readonly></p>
+        <p id="invite-error" class="error" role="alert"></p>
+      </div>
+      <div class="actions"><button id="invite-copy" class="button filled" type="button">Copy invite link</button><button id="invite-new" class="button outlined" type="button">Make a new link</button></div>
+    </div>
+
+    <div class="history block">
+      <div id="tally" class="tally"><p id="tally-number" class="figure"></p><p id="tally-words"></p></div>
+      <div>
+        <h2>Your days.</h2>
+        <p id="history-empty" class="note">Each question either of you answers is kept here, from tomorrow on.</p>
+        <ol id="history-list" class="rows"></ol>
+        <button id="history-more" class="link" type="button" hidden>Show older days</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="gone" class="wrap message" hidden>
+    <h1 id="gone-title" tabindex="-1"></h1>
+    <p id="gone-words" class="lede"></p>
+    <p class="actions"><button id="gone-reload" class="button filled" type="button">Reload the page</button><button id="gone-forget" class="button filled" type="button">Remove it from this device</button><a class="button outlined" href="#">Front page</a></p>
+  </section>
+</main>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <h2 id="settings-title">Room settings</h2>
+  <dl class="rows facts">
+    <div><dt>People</dt><dd id="set-people"></dd></div>
+    <div><dt>New question</dt><dd id="set-zone"></dd></div>
+  </dl>
+  <div class="live-only devices">
+    <h3>Your devices</h3>
+    <ul id="device-list" class="rows"></ul>
+    <p id="device-note" class="note"></p>
+  </div>
+  <ul class="rows choices">
+    <li class="live-only"><button type="button" id="set-device"><strong>Copy a link for my other device</strong><span>Works once, for ten minutes. Open it on your own device only. Never send it to anyone: whoever opens it can write as you.</span></button></li>
+    <li><button type="button" id="set-download"><strong>Download our history</strong><span>A text file of everything you can see in this room.</span></button></li>
+    <li class="live-only"><button type="button" id="set-forget"><strong>Remove from this device</strong><span>Cancels this browser’s key. The room stays.</span></button></li>
+    <li><button type="button" id="set-delete"><strong>Delete this room</strong><span>In the demo, this starts it again.</span></button></li>
+  </ul>
+  <p id="set-message" class="note" role="status"></p>
+  <p id="set-fallback" hidden><label for="set-link">Copy this link</label><input id="set-link" type="text" readonly></p>
+  <p class="actions"><button type="button" class="button outlined" id="settings-close">Done</button></p>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-text"></p>
+  <p id="confirm-error" class="error" role="alert"></p>
+  <p class="actions"><button type="button" class="button filled" id="confirm-no">Keep it</button><button type="button" class="button outlined" id="confirm-yes"></button></p>
+</dialog>
+</body>
+</html>

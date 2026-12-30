@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-accent="blue">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--sync:head-->
+<title>Shop page demo</title>
+<meta name="description" content="Demo page, not a real shop. Rice bowls and hot flatbreads, from a kitchen that does not exist. 1 Example Street, Sampletown">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pretend Kitchen: menu and orders">
+<meta property="og:description" content="Demo page, not a real shop. Rice bowls and hot flatbreads, from a kitchen that does not exist. 1 Example Street, Sampletown">
+<meta property="og:site_name" content="Pretend Kitchen">
+<!--/sync:head-->
+<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="shop.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="lib/shop.js">
+<link rel="modulepreload" href="lib/hours.js">
+<link rel="modulepreload" href="lib/money.js">
+<link rel="modulepreload" href="lib/order.js">
+<link rel="modulepreload" href="lib/text.js">
+<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js"></script>
+</head>
+<body>
+<a class="skip" href="#menu">Skip to the menu</a>
+<nav class="demo-bar" aria-label="Portfolio"><a href="/">Vinay Kumar Patnaik</a><a href="../">About this demo</a></nav>
+<div>
+<header class="top wrap">
+  <h1 id="shop-name"><!--sync:name-->Pretend Kitchen<!--/sync:name--></h1>
+  <span class="pill" id="demo-pill"><!--sync:demo-->Demo, not a real shop<!--/sync:demo--></span>
+  <a class="top-link" href="#visit">Hours and contact</a>
+</header>
+
+<main>
+<section class="hero wrap" aria-label="Shop status">
+  <div>
+    <p class="hero-line" id="status" data-state="unknown">See what is cooking.</p>
+    <p class="lede" id="tagline"><!--sync:tagline-->Rice bowls and hot flatbreads, from a kitchen that does not exist.<!--/sync:tagline--></p>
+    <dl class="facts" id="facts"><!--sync:facts--><div><dt>to make an order</dt><dd>25 min</dd></div><div><dt>delivery, from $20.00</dt><dd>$3.50</dd></div><!--/sync:facts--></dl>
+  </div>
+  <svg class="hero-art" id="hero-art" aria-hidden="true" focusable="false"><use id="hero-use" href="drawings.svg#closed"></use></svg>
+</section>
+
+<section id="problem" class="wrap problem" hidden aria-labelledby="problem-title">
+  <h2 id="problem-title"></h2>
+  <p id="problem-text"></p>
+  <div id="problem-list"></div>
+</section>
+
+<nav class="jump" id="jump" aria-label="Menu categories"><div class="wrap jump-row" id="jump-row"><!--sync:jump--><a href="#group-0">Bowls</a><a href="#group-1">Flatbreads</a><a href="#group-2">Sides</a><a href="#group-3">Sweet and cold</a><!--/sync:jump--></div></nav>
+
+<div class="wrap columns">
+  <div>
+    <div id="menu" tabindex="-1"></div>
+    <noscript><div class="plain-menu"><p class="notice">Ordering from this page needs JavaScript. You can still read the menu and contact the shop below.</p>
+<!--sync:menu--><h2 id="group-0">Bowls</h2>
+<ul>
+<li><strong>Smoky aubergine bowl</strong>, from $12.50. Charred aubergine, jasmine rice, soft egg, pickled radish <span class="soft">Allergens: egg, soy, sesame</span></li>
+<li><strong>Coconut chickpea curry</strong>, from $11.75. Mild turmeric curry, greens, lime, jasmine rice <span class="soft">Allergens: mustard</span></li>
+<li><strong>Lime chicken noodles</strong>, from $13.25. Cold rice noodles, grilled chicken, herbs, crushed peanuts <span class="soft">Allergens: peanut, fish, soy</span></li>
+</ul>
+<h2 id="group-1">Flatbreads</h2>
+<ul>
+<li><strong>Charred pepper and feta</strong>, from $10.50. Sweet peppers, feta, mint, folded while it is hot <span class="soft">Allergens: wheat, milk</span></li>
+<li><strong>Spiced lamb</strong>, from $12.00. Minced lamb, tomato, red onion, parsley <span class="soft">Allergens: wheat</span></li>
+</ul>
+<h2 id="group-2">Sides</h2>
+<ul>
+<li><strong>Crispy potatoes</strong>, from $5.50. Double cooked, sea salt, chives <span class="soft">Allergens: none listed</span></li>
+<li><strong>Smashed cucumber</strong>, from $4.75. Rice vinegar, garlic, toasted sesame <span class="soft">Allergens: sesame, soy</span></li>
+</ul>
+<h2 id="group-3">Sweet and cold</h2>
+<ul>
+<li><strong>Mango pudding</strong>, sold out. Set mango cream, fresh mango, lime <span class="soft">Allergens: milk</span></li>
+<li><strong>Mint lemonade</strong>, from $4.25. Lemon, crushed mint, plenty of ice <span class="soft">Allergens: none listed</span></li>
+</ul><!--/sync:menu-->
+    </div></noscript>
+  </div>
+  <aside class="tile" id="tile" aria-label="Your basket" hidden></aside>
+</div>
+
+<section class="wrap visit" id="visit">
+  <div>
+    <h2>Opening hours</h2>
+    <dl class="rows" id="hours"><!--sync:hours--><div><dt>Monday</dt><dd>Closed</dd></div>
+<div><dt>Tuesday</dt><dd>11:30 AM to 9:00 PM</dd></div>
+<div><dt>Wednesday</dt><dd>11:30 AM to 9:00 PM</dd></div>
+<div><dt>Thursday</dt><dd>11:30 AM to 9:00 PM</dd></div>
+<div><dt>Friday</dt><dd>11:30 AM to 3:00 PM, 5:00 PM to 1:00 AM</dd></div>
+<div><dt>Saturday</dt><dd>12:00 PM to 1:00 AM</dd></div>
+<div><dt>Sunday</dt><dd>12:00 PM to 8:00 PM</dd></div><!--/sync:hours--></dl>
+    <p class="soft" id="zone"><!--sync:zone-->Times are local to the shop (America/Los Angeles).<!--/sync:zone--></p>
+  </div>
+  <div>
+    <h2>Contact</h2>
+    <dl class="rows" id="contact"><!--sync:contact--><div><dt>Phone</dt><dd>000 000 0000</dd></div>
+<div><dt>Email</dt><dd><a href="mailto:hello@example.com">hello@example.com</a></dd></div>
+<div><dt>Address</dt><dd><span>1 Example Street, Sampletown</span></dd></div><!--/sync:contact--></dl>
+    <h2 class="gap">Allergies</h2>
+    <p id="allergen-note"><!--sync:allergy-->Everything is made in one small kitchen that handles nuts, milk, egg, wheat, soy and sesame. Tell us about any allergy before you order.<!--/sync:allergy--></p>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap foot">
+  <p>Prices on this page are a guide. The shop confirms the final price and time in WhatsApp. This page does not take payment or save your order.</p>
+</footer>
+
+<button class="bar" id="bar" type="button" hidden></button>
+<p class="sr" id="say" role="status"></p>
+
+<dialog class="sheet" id="item-sheet" aria-labelledby="item-title">
+  <form id="item-form" novalidate>
+    <div class="sheet-body">
+      <div class="sheet-head"><h2 id="item-title"></h2><button type="button" class="close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p id="item-text"></p>
+      <p class="soft" id="item-allergens"></p>
+      <div id="item-options"></div>
+    </div>
+    <div class="sheet-foot"><div class="stepper" id="item-qty"></div><button class="button" id="item-add"></button></div>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="order-sheet" aria-labelledby="order-title">
+  <div class="sheet-body">
+    <div class="sheet-head"><h2 id="order-title" tabindex="-1"></h2><button type="button" class="close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="step-basket"></div>
+    <form id="step-details" novalidate hidden>
+      <fieldset id="method"><legend>How would you like it?</legend><div class="segments" id="method-row"></div><p class="soft" id="method-note"></p><p class="error" id="error-method"></p></fieldset>
+      <div class="field" id="address-field" hidden><label for="address">Delivery address</label><input id="address" name="address" autocomplete="street-address" maxlength="200" aria-describedby="error-address"><p class="error" id="error-address"></p></div>
+      <div class="field"><label for="time">Time</label><select id="time" name="time" aria-describedby="error-time zone-note"></select><p class="soft" id="zone-note"></p><p class="error" id="error-time"></p></div>
+      <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="60" aria-describedby="error-name"><p class="error" id="error-name"></p></div>
+      <div class="field"><label for="allergies">Allergies <span class="soft">(optional)</span></label><input id="allergies" name="allergies" maxlength="200" autocomplete="off" aria-describedby="allergy-help"><p class="soft" id="allergy-help">Wait for the shop to confirm it can make your food safely.</p></div>
+      <div class="field"><label for="notes">Notes for the kitchen <span class="soft">(optional)</span></label><textarea id="notes" name="notes" rows="2" maxlength="300"></textarea></div>
+      <p class="error" id="error-basket"></p>
+    </form>
+    <div id="step-preview" hidden>
+      <p id="preview-lead"></p>
+      <p class="message" id="message" tabindex="0" role="region" aria-label="Message preview"></p>
+      <p class="soft">You can edit this message in WhatsApp, so the shop checks every order and confirms the price before making it.</p>
+      <div class="setup" id="setup" hidden><strong>This is a demo, so it stops here.</strong><p>On a real shop page, the next button opens WhatsApp with this message ready to send.</p></div>
+      <p class="error" id="error-link"></p>
+    </div>
+    <div id="step-done" hidden><svg class="done-art" aria-hidden="true"><use href="drawings.svg#open"></use></svg><p>Press send in WhatsApp to place your order. It is confirmed when the shop replies.</p><p class="soft">Did WhatsApp not open? Go back to the message and try again, or contact the shop.</p></div>
+  </div>
+  <div class="sheet-foot" id="order-foot"></div>
+</dialog>
+</body>
+</html>
