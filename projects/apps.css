@@ -1,12 +1,10 @@
-/* Extra styles for the app demo pages. Used after shared.css, which stays as it is. */
-@font-face{font-family:Figtree;src:url("fonts/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
+/* Extra styles for the app demo pages. Used after shared.css, which holds the font and tokens. */
 .frame-wrap{max-width:1228px;margin:24px auto 0;padding-inline:24px}
 .frame{display:block;width:100%;height:min(800px,88vh);min-height:560px;border:1px solid var(--hair);border-radius:24px;background:var(--surface)}
 .frame-row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:16px}
 .frame-row p{font-size:14px;color:var(--muted)}
 .shot{display:none}
-.mt{margin-top:16px}
-pre.mt{margin-top:20px}
+.mt{margin-top:20px}
 @media (max-width:820px){
   .frame{display:none}
   .shot{display:block;border-radius:24px;overflow:hidden;border:1px solid var(--hair)}

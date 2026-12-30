@@ -1,6 +1,7 @@
 /* Demo only: the line that leads back to the portfolio. Hidden when the demo is shown inside its own page. */
-.demo-bar{display:flex;justify-content:space-between;gap:16px;padding:0 24px;border-bottom:1px solid var(--hairline);background:var(--canvas);font-size:14px;line-height:44px}
+.demo-bar{display:flex;justify-content:space-between;gap:16px;padding:0 max(32px,calc((100% - 1100px)/2));border-bottom:1px solid var(--hairline);background:var(--canvas);font-size:14px;line-height:44px}
 .demo-bar a{color:var(--blue-text);text-decoration:none;white-space:nowrap}
 .demo-bar a:first-child{color:var(--ink);font-weight:700}
 .demo-bar a:hover{text-decoration:underline}
 .framed .demo-bar{display:none}
+@media (max-width:760px){.demo-bar{padding-inline:16px}}
