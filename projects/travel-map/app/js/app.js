@@ -4,6 +4,7 @@ import { MODES } from './build.js';
 import { count, dayDate, dist, distNumber, listOf, longDate, plural, roundEarth, span, tripTitle, tripWhere, unitWord, yearLabel } from './format.js';
 import { download, makePicture, makeVideo, videoType } from './save.js';
 import { makeSample } from './sample.js';
+import { makeAsk } from './ask.js';
 
 const $ = id => document.getElementById(id), DAY = 864e5, WANT = 2026, SHOW = 12;
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia('(prefers-color-scheme: dark)');
@@ -11,22 +12,7 @@ const canvas = $('map'), ctx = canvas.getContext('2d', { alpha: false });
 let map = null, theme = readTheme(), scene = null, sec = 0, playing = false, speed = 1, whole = false, unit = 'mi';
 let sample = false, busy = false, frameAsked = false, last = 0, holdTill = 0, shownTrip = -2, allTrips = false, stopVideo = null;
 
-// ---------- worker ----------
-let worker, nextId = 1; const waiting = new Map();
-function startWorker() {
-  worker = new Worker('js/worker.js', { type: 'module' });
-  worker.onmessage = ({ data }) => {
-    const w = waiting.get(data.id); if (!w) return;
-    if (data.type === 'progress') { w.onProgress?.(data.p); return; }
-    waiting.delete(data.id); if (data.type === 'error') w.no(new Error(data.message)); else w.ok(data);
-  };
-  worker.onerror = () => {
-    for (const w of waiting.values()) w.no(new Error('This device ran out of room for that file. Try it on a computer.'));
-    waiting.clear(); worker.terminate(); startWorker();
-  };
-}
-const ask = (msg, onProgress) => new Promise((ok, no) => { const id = nextId++; waiting.set(id, { ok, no, onProgress }); worker.postMessage({ ...msg, id }); });
-startWorker();
+const ask = makeAsk(() => new Worker('js/worker.js', { type: 'module' }));
 
 // ---------- opening a file ----------
 const show = (el, text) => { el.textContent = text || ''; el.hidden = !text; };
@@ -40,14 +26,11 @@ async function open(files, isSample) {
   try {
     const detail = map?.high ? null : loadMap(true);
     detail?.catch(() => {});
-    const r = await ask({ type: 'load', files }, p => { $('progress').value = p; });
+    const r = await ask({ type: 'load', files, want: WANT }, p => { $('progress').value = p; });
     if (detail) await detail.then(m => { map = { ...map, ...m }; }, () => {});
     sample = isSample; allTrips = false;
-    const y0 = Date.UTC(WANT, 0, 1) / DAY, y1 = Date.UTC(WANT, 11, 31) / DAY, notes = [...r.problems]; let from = y0, to = y1;
-    if (r.range[1] < y0 || r.range[0] > y1) {
-      const y = new Date(r.range[1] * DAY).getUTCFullYear(); from = Date.UTC(y, 0, 1) / DAY; to = Date.UTC(y, 11, 31) / DAY;
-      notes.unshift(`This file has nothing from ${WANT}, so it shows ${y}. You can change the dates below.`);
-    }
+    const notes = [...r.problems], from = r.year ? Date.UTC(r.year, 0, 1) / DAY : r.range[0], to = r.year ? Date.UTC(r.year, 11, 31) / DAY : r.range[1];
+    if (r.year !== WANT) notes.unshift(`This file has nothing to draw from ${WANT}, so it shows ${r.year || 'everything'}. You can change the dates below.`);
     for (const id of ['from', 'to']) { $(id).min = iso(r.range[0]); $(id).max = iso(Math.max(r.range[1], to)); }
     if (r.junk + r.dropped) notes.push(`${plural(r.junk + r.dropped, 'unusable entry', 'unusable entries')} skipped.`);
     if (!r.named) notes.push('Place names could not be loaded. Reload the page to try again.');

@@ -58,7 +58,7 @@
   const income = sum(activeIn(money.income, ym));
   const list = activeIn(money.bills, ym);
   const bills = sum(list), paid = sum(list.filter(b =&gt; b.paid.includes(ym)));
-  const savings = money.savings.monthly;
+  const savings = planIn(money.savings, ym);
   const spent = sum(money.spending.filter(s =&gt; monthOf(s.date) === ym));
   const left = income - bills - savings - spent;
   const phase = ym &lt; now ? 'past' : ym &gt; now ? 'future' : 'now';
@@ -75,7 +75,7 @@
 
 <section class="wrap" aria-labelledby="what-h">
   <h2 id="what-h">What this shows</h2>
-  <p>I like tools that answer one question quickly and show how they got there. The full version is private. It also keeps several devices in step, works offline, and records every change with its old value, so anything can be put back. This page leaves out the server on purpose: a public demo should have nothing to protect.</p>
+  <p>I like tools that answer one question quickly and show how they got there. The full version is private. It carries habits and bills from one year into the next, keeps several devices in step, works offline, and records every change with its old value, so anything can be put back. This page leaves out the server on purpose: a public demo should have nothing to protect.</p>
 </section>
 </main>
 

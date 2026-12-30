@@ -21,7 +21,7 @@ export function welcomeView() {
     scrollTo({ top: 0 });
   };
   return [
-    statement('One calm place for 2027.', 'Three habits, three daily goals and one income are enough to begin. Leave anything blank and add it later.'),
+    statement('One calm place for your year.', 'Three habits, three daily goals and one income are enough to begin. Leave anything blank and add it later.'),
     moveTile(),
     feature('First setup', h('form.setup', { id: 'setup-form', novalidate: true, onsubmit: start },
       h('fieldset', null, h('legend', null, 'Habits to keep'), ['walk after lunch', 'read ten pages', 'phone away by ten'].map((p, i) => field(`Habit ${i + 1}`, h('input', { id: 'w-habit-' + i, maxlength: 80, autocomplete: 'off', placeholder: `Such as ${p}`, ...draft })))),
@@ -31,15 +31,15 @@ export function welcomeView() {
     h('p.after', null, 'Have a backup? ', h('a', { href: '#settings' }, 'Open settings')),
   ];
 }
-/** Offers the data of the older, browser-only version once. */
+/** Offers, once, a copy that only this browser has: the server no longer knew it, and nobody had deleted it. */
 export function moveTile() {
   const old = store.oldData();
   if (!old || ui.moveLater) return null;
-  if (old.broken) return tile('Older data in this browser', { cls: 'ask' }, h('p', null, 'It is here but could not be read, so it was not moved.'),
+  if (old.broken) return tile('A copy only this browser has', { cls: 'ask' }, h('p', null, 'It is here but could not be read, so it was not moved.'),
     h('div.actions', null, button('Download the copy', () => download(`life-dashboard-unreadable-${todayKey()}.json`, old.raw), 'outline', { id: 'raw-copy' }), button('Remove it', () => { store.dropOld(); toast('Removed from this browser.'); }, 'link', { id: 'raw-reset' })));
   const days = Object.keys(old.state.days).length, spent = old.state.money.spending.length;
   return tile('Move what is in this browser?', { cls: 'ask' },
-    h('p', null, `This browser holds ${days} ${days === 1 ? 'day' : 'days'} and ${spent} spending ${spent === 1 ? 'entry' : 'entries'} from before your devices were connected. A backup file is saved first. Anything newer on the server stays as it is.`),
+    h('p', null, `This browser holds ${days} ${days === 1 ? 'day' : 'days'} and ${spent} spending ${spent === 1 ? 'entry' : 'entries'} that the server no longer knows. A backup file is saved first. Anything newer on the server stays as it is.`),
     h('div.actions', null, button('Back up and move', () => { backup(old.state); toast(store.moveOld() ?? 'Backup saved. Moving your entries now.'); }, 'tinted', { id: 'move-old' }), button('Not now', () => { ui.moveLater = true; refresh(); }, 'link', { id: 'move-later' })));
 }
 export function waitingView(status) {

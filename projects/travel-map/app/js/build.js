@@ -104,6 +104,14 @@ export function makeTrack(segments) {
   return { rows: kept, step, mode, dropped, visits, moves };
 }
 
+/** The year to show first: the wanted one, or the latest with something to draw. Wrong dates in the future come last. */
+export function pickYear(rows, want, thisYear = new Date().getUTCFullYear()) {
+  const count = new Map();
+  for (const r of rows) { const y = new Date(localDay(r[0], r[3]) * DAY).getUTCFullYear(); count.set(y, (count.get(y) || 0) + 1); }
+  const years = [...count].filter(([, n]) => n > 1).map(([y]) => y).sort((a, b) => b - a);
+  return years.includes(want) ? want : years.find(y => y <= thisYear) ?? years[0] ?? null;
+}
+
 export function dataRange(segments) {
   let a = Infinity, b = -Infinity;
   for (const s of segments) {
@@ -158,15 +166,23 @@ export function buildYear(segments, track, opts, atlas, random = Math.random) {
   const zones = [];
   if (opts.hide) {
     const spots = [home, ...rankPlaces(stays).filter((p, k) => k === 0 || p.home).map(p => p.at)];
-    for (const s of spots) if (!zones.some(q => distanceKm(q.real[0], q.real[1], s[0], s[1]) < opts.hideKm * 0.3)) zones.push({ ...hideZone(s, opts.hideKm, random), real: s });
+    // A circle is remembered, so other settings do not give a second hint about the same place. Each radius gets its
+    // own random shift: the same shift at two sizes would point straight at the door.
+    const known = track.circles ??= [];
+    for (const s of spots) {
+      // One circle may serve two homes only when both are well inside it.
+      let z = known.find(q => q.km === opts.hideKm && (distanceKm(...q.real, ...s) <= RULES.placeKm || distanceKm(...q.at, ...s) <= opts.hideKm * 0.6));
+      if (!z) known.push(z = { ...hideZone(s, opts.hideKm, random), real: s });
+      if (!zones.includes(z)) zones.push(z);
+    }
   }
   const grid = opts.round ? opts.round / 111.2 : 0;
-  const mask = (lat, lng) => {
-    for (const q of zones) if (distanceKm(q.at[0], q.at[1], lat, lng) <= q.km) { [lat, lng] = q.at; break; }
+  const snap = (lat, lng) => {
     if (!grid) return [lat, lng];
     const la = Math.round(lat / grid) * grid, gx = grid / Math.max(0.05, Math.cos(la * Math.PI / 180));
     return [Math.max(-90, Math.min(90, la)), wrapLng(Math.round(lng / gx) * gx)];
   };
+  const mask = (lat, lng) => snap(...(zones.find(q => distanceKm(q.at[0], q.at[1], lat, lng) <= q.km)?.at || [lat, lng]));
 
   const cum = new Float64Array(N), byMode = [0, 0, 0, 0];
   for (let i = 1; i < N; i++) { cum[i] = cum[i - 1] + step[i]; byMode[mode[i]] += step[i]; }
@@ -249,7 +265,9 @@ export function buildYear(segments, track, opts, atlas, random = Math.random) {
   }
   const total = c || 1; for (let i = 0; i < W.length; i++) W[i] /= total;
 
-  const farName = nameOf([rows[far][1], rows[far][2]], atlas);
+  // Someone who never left the hidden area must not have its town named.
+  const inside = zones.some(q => distanceKm(q.at[0], q.at[1], rows[far][1], rows[far][2]) <= q.km);
+  const farName = nameOf([rows[far][1], rows[far][2]], inside ? null : atlas);
   return {
     x: Float64Array.from(X), y: Float64Array.from(Y), t: Float64Array.from(T), off: Float64Array.from(O), km: Float64Array.from(D),
     mode: Uint8Array.from(M), w: Float64Array.from(W), gap: Uint8Array.from(G),
@@ -257,7 +275,7 @@ export function buildYear(segments, track, opts, atlas, random = Math.random) {
       places: tr.places.map(p => ({ k: map[p.k], x: mercX(p.at[1]), y: mercY(p.at[0]), city: p.city, state: p.state, country: p.country })) })),
     home: { x: mercX(h[1]), y: mercY(h[0]) },
     zones: zones.filter(q => rows.some(r => distanceKm(q.at[0], q.at[1], r[1], r[2]) <= q.km))
-      .map(q => { const p = mask(...q.at); return { x: mercX(p[1]), y: mercY(p[0]), km: q.km, lat: p[0] }; }),
+      .map(q => { const p = snap(...q.at); return { x: mercX(p[1]), y: mercY(p[0]), km: q.km, lat: p[0] }; }),
     seconds: Math.max(15, Math.min(90, total)),
     stats: { km: cum[N - 1], byMode, trips: trips.length, awayDays: awayDays.size, countries: [...countries].sort(), states: [...states].sort(),
       farKm: distanceKm(h[0], h[1], farSpot[0], farSpot[1]), farName: farName.city || farName.state || farName.country, d0: localDay(rows[0][0], rows[0][3]), d1: localDay(rows[N - 1][0], rows[N - 1][3]), points: N },

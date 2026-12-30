@@ -5,7 +5,7 @@
 // A change is one of:
 //   { k, v }     add an item, or replace it; v null removes it. Only for things with their own id.
 //   { k, f, v }  set one field; v null clears it where the field can be absent.
-import { AREAS, CURRENCIES, VERSION, dueHabits, emptyState, isBlankDay, isDate, isMonth } from './core.js';
+import { AREAS, CURRENCIES, FIRST_YEAR, LAST_YEAR, VERSION, dueHabits, emptyState, isBlankDay, isDate, isMonth } from './core.js';
 import { fail, obj, num, bool, one, text, date, month, arr, unique, MONEY } from './schema.js';
 
 export const SYNC = { opsPerChange: 100, changesPerPush: 50, messageBytes: 128 * 1024, items: 20000, itemBytes: 64 * 1024 };
@@ -19,7 +19,7 @@ const goals = { water: (v, p) => num(v, p, 1, 30), sleep: (v, p) => num(v, p, 1,
 // Things with their own id: every field is always present.
 const THINGS = {
   habit: { name, days, start: date, end: orNull(date) },
-  goal: { text: name, area: orNull((v, p) => one(v, p, areas)), done: bool },
+  goal: { text: name, area: orNull((v, p) => one(v, p, areas)), done: bool, year: (v, p) => num(v, p, FIRST_YEAR, LAST_YEAR) },
   income: { name, amount, start: month, end: orNull(month) },
   bill: { name, amount, day: (v, p) => num(v, p, 1, 31), start: month, end: orNull(month) },
   spend: { name, amount, date },
@@ -34,6 +34,7 @@ const FIXED = {
 };
 const SUB = {
   bill: { paid: [isMonth, yes] },
+  savings: { was: [isMonth, (v, p) => num(v, p, 0, MONEY)] },
   day: { due: [s => ID.test(s), yes], done: [s => ID.test(s), yes], task: [s => ID.test(s), name], tick: [s => ID.test(s), yes] },
 };
 
@@ -95,10 +96,11 @@ export function applyOp(current, op, fill = false) {
   }
   if (!current && thing) return { item: undefined, from: null, to: op.v, note: 'late' };
   const from = current?.[op.f] ?? null;
-  if (same(from, op.v)) return { item: current ?? {}, from, to: op.v, note: null };
+  if (same(from, op.v)) return { item: current, from, to: op.v, note: null };
   if (fill && current && Object.hasOwn(current, op.f)) return { item: current, from, to: op.v, note: 'kept' };
   const item = { ...current };
   if (op.v === null && !(thing && Object.hasOwn(THINGS[op.k.split('/')[0]], op.f))) delete item[op.f]; else item[op.f] = op.v;
+  if (!thing && !Object.keys(item).length) return { item: undefined, from, to: null, note: '' }; // an empty day takes no room
   return { item, from, to: op.v, note: '' };
 }
 export function applyAll(items, ops, fill) {
@@ -109,7 +111,7 @@ export function applyAll(items, ops, fill) {
 export function toItems(s) {
   const items = new Map();
   items.set('settings', { ready: s.ready, currency: s.currency, ...s.daily });
-  items.set('savings', { name: s.money.savings.name, target: s.money.savings.target, monthly: s.money.savings.monthly });
+  items.set('savings', { name: s.money.savings.name, target: s.money.savings.target, monthly: s.money.savings.monthly, ...Object.fromEntries(Object.entries(s.money.savings.was).map(([m, v]) => ['was/' + m, v])) });
   const add = (kind, list, extra) => { for (const { id, ...rest } of list) items.set(`${kind}/${id}`, extra ? extra(rest) : rest); };
   add('habit', s.habits); add('goal', s.goals); add('income', s.money.income);
   add('bill', s.money.bills, ({ paid, ...rest }) => ({ ...rest, ...Object.fromEntries(paid.map(m => ['paid/' + m, true])) }));
@@ -132,7 +134,7 @@ export function fromItems(items) {
   for (const [k, o] of items) {
     const [kind, id] = k.split('/');
     if (k === 'settings') { for (const f of ['ready', 'currency']) if (f in o) s[f] = o[f]; for (const f of ['water', 'sleep', 'move']) if (f in o) s.daily[f] = o[f]; }
-    else if (k === 'savings') { for (const f of ['name', 'target', 'monthly']) if (f in o) s.money.savings[f] = o[f]; }
+    else if (k === 'savings') { for (const f of ['name', 'target', 'monthly']) if (f in o) s.money.savings[f] = o[f]; s.money.savings.was = Object.fromEntries(sub(o, 'was')); }
     else if (kind === 'bill') {
       const { name, amount, day, start, end } = o;
       s.money.bills.push({ id, name, amount, day, start, end, paid: sub(o, 'paid').map(([m]) => m).sort() });
@@ -156,17 +158,17 @@ export function fromItems(items) {
 }
 const sub = (o, name) => Object.entries(o).filter(([f]) => f.startsWith(name + '/')).map(([f, v]) => [f.slice(name.length + 1), v]);
 
-/** The operations that turn one set of items into another, field by field. */
+/** The operations that turn one set of items into another, field by field. Removals come first, so a full store has room for what follows. */
 export function diff(a, b) {
   const ops = [];
+  for (const [k, o] of a) if (!b.has(k)) { if (isThing(k.split('/')[0])) ops.push({ k, v: null }); else for (const f of Object.keys(o)) ops.push({ k, f, v: null }); }
   for (const [k, o] of b) {
     const old = a.get(k), thing = isThing(k.split('/')[0]);
     if (!old && thing) { ops.push({ k, v: o }); continue; }
     for (const f of Object.keys(o)) if (!same(old?.[f], o[f])) ops.push({ k, f, v: o[f] });
     for (const f of Object.keys(old ?? {})) if (!Object.hasOwn(o, f)) ops.push({ k, f, v: null });
   }
-  for (const [k, o] of a) if (!b.has(k)) { if (isThing(k.split('/')[0])) ops.push({ k, v: null }); else for (const f of Object.keys(o)) ops.push({ k, f, v: null }); }
   return ops;
 }
-/** Copies of habits and goals onto a day. The habit and goal changes themselves are in the history, so these are not listed again. */
-export const isBookkeeping = op => op.k.startsWith('day/') && 'f' in op && /^(goal|due)\//.test(op.f);
+/** Copies of habits, goals and the savings plan kept for earlier days and months. The changes themselves are in the history, so these are not listed again. */
+export const isBookkeeping = op => 'f' in op && (op.k === 'savings' ? op.f.startsWith('was/') : op.k.startsWith('day/') && /^(goal|due)\//.test(op.f));

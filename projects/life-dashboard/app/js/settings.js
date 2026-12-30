@@ -1,4 +1,4 @@
-import { AREAS, CURRENCIES, DAY_NAMES, formatDate, monthOf, todayKey } from './core.js';
+import { AREAS, CURRENCIES, DAY_NAMES, formatDate, goalsIn, monthOf, planningYear, setPlan, todayKey, yearRange } from './core.js';
 import * as store from './store.js';
 import * as sync from './sync.js';
 import { moveTile } from './welcome.js';
@@ -41,20 +41,20 @@ function check(raw) {
 async function readFile(e) {
   const file = e.target.files[0];
   if (!file) return;
-  if (file.size > MAX_BYTES) { showPreview(null, 'That file is over 4 MB, so it was not read.'); return; }
+  if (file.size > MAX_BYTES) { showPreview(null, `That file is over ${MAX_BYTES / 1024 / 1024} MB, so it was not read.`); return; }
   let raw;
   try { raw = await file.text(); } catch { showPreview(null, 'That file could not be read. Choose it again.'); return; }
   check(raw);
 }
 function applySetup(s, d) {
-  const ym = monthOf(todayKey()), same = (list, name) => list.some(x => !x.end && x.name.toLowerCase() === name.toLowerCase());
+  const ym = monthOf(todayKey()), year = planningYear(todayKey()), same = (list, name) => list.some(x => !x.end && x.name.toLowerCase() === name.toLowerCase());
   if (d.currency) s.currency = d.currency;
   if (d.daily) s.daily = d.daily;
   for (const x of d.habits) if (!same(s.habits, x.name)) s.habits.push(newHabit(x.name, x.days));
-  for (const x of d.goals) if (!s.goals.some(g => g.text.toLowerCase() === x.text.toLowerCase())) s.goals.push({ id: store.newId(), ...x, done: false });
+  for (const x of d.goals) if (!goalsIn(s, year).some(g => g.text.toLowerCase() === x.text.toLowerCase())) s.goals.push({ id: store.newId(), ...x, done: false, year });
   for (const x of d.income) if (!same(s.money.income, x.name)) s.money.income.push({ id: store.newId(), ...x, start: ym, end: null });
   for (const x of d.bills) if (!same(s.money.bills, x.name)) s.money.bills.push({ id: store.newId(), ...x, paid: [], start: ym, end: null });
-  if (d.savings) Object.assign(s.money.savings, d.savings);
+  if (d.savings) { Object.assign(s.money.savings, { name: d.savings.name, target: d.savings.target }); setPlan(s.money.savings, d.savings.monthly, ym); }
   s.ready = true;
 }
 function preview() {
@@ -62,8 +62,9 @@ function preview() {
   if (!ui.pending) return null;
   const { kind, data: d, saved } = ui.pending, setup = kind === 'setup', g = d.daily;
   const lines = setup
-    ? [['Habits', d.habits.map(x => x.name)], ['Goals', d.goals.map(x => x.text)], ['Income', d.income.map(x => x.name)], ['Bills', d.bills.map(x => x.name)], ['Savings', d.savings ? [d.savings.name || 'A savings plan'] : []], ['Daily', g ? [`${g.water} glasses`, `${g.sleep} hours`, `${g.move} minutes`] : []], ['Currency', d.currency ? [d.currency] : []]]
+    ? [['Habits', d.habits.map(x => x.name)], [`Goals for ${planningYear(todayKey())}`, d.goals.map(x => x.text)], ['Income', d.income.map(x => x.name)], ['Bills', d.bills.map(x => x.name)], ['Savings', d.savings ? [d.savings.name || 'A savings plan'] : []], ['Daily', g ? [`${g.water} glasses`, `${g.sleep} hours`, `${g.move} minutes`] : []], ['Currency', d.currency ? [d.currency] : []]]
     : [['Saved', [formatDate(saved, { year: 'numeric', month: 'long', day: 'numeric' })]], ['Holds', [count(Object.keys(d.days).length, 'day'), count(d.habits.filter(x => !x.end).length, 'habit'), count(d.money.bills.length, 'bill'), count(d.money.spending.length, 'spending entry', 'spending entries'), count(Object.keys(d.wheel).length, 'wheel')]]];
+  const wait = setup ? 1 : store.daysToSend(d);
   const apply = () => {
     const undo = store.get().ready;
     if (act(() => setup ? store.changePlan(s => applySetup(s, d)) : store.replace(d), setup ? 'Setup added.' : 'Backup restored.', { undo })) { if ($('paste')) $('paste').value = ''; closePreview(); }
@@ -72,6 +73,7 @@ function preview() {
     h('h2', null, setup ? 'Ready to add this setup' : 'Replace everything with this backup?'),
     h('ul.rows', null, lines.filter(([, v]) => v.length).map(([k, v]) => h('li.row', null, h('span.when', null, k), h('span.name', null, v.join(', '))))),
     h('p.note', null, setup ? 'New items are added to what you have. Items with the same name are left alone. Daily goals, currency and the savings plan are replaced if they are listed.' : sync.enabled ? 'Your entries are replaced on every device. You can undo for a few seconds, and the history keeps what was there.' : 'What is here now is replaced. You can undo for a few seconds after.'),
+    sync.enabled && wait > 1 && h('p.note', null, `This is a large backup. Sending all of it takes about ${wait} days, so keep using this browser until it says Saved.`),
     h('div.actions', null, button(setup ? 'Add this setup' : 'Restore backup', apply, 'primary', { id: 'apply-import' }), button('Cancel', closePreview, 'outline', { id: 'preview-close' })));
 }
 
@@ -106,17 +108,22 @@ function habitsTile(s) {
 }
 const areaSelect = (id, value, props) => h('select', { id, ...props }, h('option', { value: '', selected: !value }, 'Any area'), AREAS.map(([k, n]) => h('option', { value: k, selected: k === value }, n)));
 function goalsTile(s) {
+  const today = todayKey(), { first, last } = yearRange(s, today), year = Math.min(last, Math.max(first, ui.goalYear ?? planningYear(today))), goals = goalsIn(s, year);
+  const turn = n => () => { ui.goalYear = year + n; refresh(); };
+  const pager = h('div.pager', null,
+    button(icons.prev(), turn(-1), 'round', { id: 'goals-prev', 'aria-label': `Goals for ${year - 1}`, disabled: year <= first }),
+    button(icons.next(), turn(1), 'round', { id: 'goals-next', 'aria-label': `Goals for ${year + 1}`, disabled: year >= last }));
   const edit = (id, fn, msg) => act(() => store.change(n => fn(n.goals.find(x => x.id === id))), msg);
   const add = e => {
     e.preventDefault();
     const text = cleanText($('new-goal').value).slice(0, 80), area = $('new-area').value || null;
     if (!text) { $('new-goal').focus(); toast('Write the goal first.'); return; }
-    if (act(() => store.change(n => { n.goals.push({ id: store.newId(), text, area, done: false }); }), 'Goal added.')) $('new-goal').value = '';
+    if (act(() => store.change(n => { n.goals.push({ id: store.newId(), text, area, done: false, year }); }), 'Goal added.')) $('new-goal').value = '';
   };
-  return tile('Goals for 2027', null, s.goals.length ? h('ul.edit-list', null, s.goals.map(g => h('li', null, h('div.edit-top', null,
+  return tile(`Goals for ${year}`, { side: pager }, goals.length ? h('ul.edit-list', null, goals.map(g => h('li', null, h('div.edit-top', null,
     h('input', { id: 'gt-' + g.id, value: g.text, maxlength: 80, autocomplete: 'off', 'aria-label': 'Goal', onchange: rename(g.text, text => edit(g.id, x => { x.text = text; }, 'Goal saved.'), 'A goal needs a few words. Use the cross to remove it.') }),
     areaSelect('ga-' + g.id, g.area, { 'aria-label': `Area for ${g.text}`, onchange: e => { const area = e.target.value || null; edit(g.id, x => { x.area = area; }); } }),
-    button(icons.close(), () => act(() => store.change(n => { n.goals = n.goals.filter(x => x.id !== g.id); }), 'Goal removed.', { undo: true }), 'round.faint', { id: 'gr-' + g.id, 'aria-label': `Remove ${g.text}` }))))) : h('p.empty', null, 'No goals yet. They show under the year.'),
+    button(icons.close(), () => act(() => store.change(n => { n.goals = n.goals.filter(x => x.id !== g.id); }), 'Goal removed.', { undo: true }), 'round.faint', { id: 'gr-' + g.id, 'aria-label': `Remove ${g.text}` }))))) : h('p.empty', null, `No goals for ${year} yet. They show under the year.`),
   h('form.line-form', { id: 'goal-form', novalidate: true, onsubmit: add }, field('New goal', h('input', { id: 'new-goal', maxlength: 80, autocomplete: 'off', placeholder: 'Run a 10K', 'data-draft': true })), field('Area', areaSelect('new-area', null, { 'data-draft': true })), h('button.tinted', { type: 'submit' }, 'Add goal')));
 }
 export const DAILY = [['water', 'Water', 'glasses', 1, 30, 1], ['sleep', 'Sleep', 'hours', 1, 16, 0.5], ['move', 'Movement', 'minutes', 1, 600, 5]];
@@ -150,26 +157,28 @@ function looksTile(s) {
 }
 function deviceTile() {
   if (!sync.enabled) return null;
-  const me = store.thisDevice(), n = store.pending().length;
+  const me = store.thisDevice(), n = store.pending().length, aside = store.heldBack().length || store.oldData();
   const save = rename(me.name, name => { sync.renameDevice(name.slice(0, 40)); toast('Device renamed.'); }, 'A device needs a name, so you can tell it apart in the history.');
   return tile('This device', { side: h('a.more', { href: '#history' }, 'See history') },
     field('Name', h('input', { id: 'device-name', value: me.name, maxlength: 40, autocomplete: 'off', onchange: save })),
     h('p.note', null, 'On a computer you share, sign out when you finish. That removes the copy kept in this browser.'),
-    button('Sign out and clear this device', () => { if (n || !sync.online()) { toast(n ? 'Some changes are not sent yet. Connect and wait for Saved first.' : 'Connect first, so nothing is lost.'); return; } sync.leave(); }, 'link', { id: 'leave' }));
+    button('Sign out and clear this device', () => { if (n || !sync.online()) { toast(n ? 'Some changes are not sent yet. Connect and wait for Saved first.' : 'Connect first, so nothing is lost.'); return; }
+      if (aside && !ui.leaveAnyway) { ui.leaveAnyway = true; toast('This device holds entries the server does not have. Save or remove them first, or press again to clear them too.'); return; }
+      sync.leave(); }, 'link', { id: 'leave' }));
 }
 function backupTile() {
   return tile('Backup', null, h('p.note', null, 'A file you hold yourself, in case you ever lose access. It has every entry, but not the history.'),
     h('div.actions', null, button('Download backup', () => { backup(store.get()); toast('Backup downloaded. It holds your money details, so keep it private.'); }, 'tinted', { id: 'backup' })),
     field('Restore from a file', h('input', { id: 'restore', type: 'file', accept: '.json,application/json', onchange: readFile })));
 }
-export const backup = data => download(`life-dashboard-backup-${todayKey()}.json`, JSON.stringify({ kind: 'life-2027-backup', saved: todayKey(), data }, null, 1));
+export const backup = data => download(`life-dashboard-backup-${todayKey()}.json`, JSON.stringify({ kind: 'life-dashboard-backup', saved: todayKey(), data }, null, 1));
 function wipeTile() {
   if (!ui.confirmWipe) return tile('Delete everything', null, h('p.note', null, sync.enabled ? 'Removes every entry and the history, here, on the server and on your other devices.' : 'Removes every entry.'), button('Delete everything', () => { ui.confirmWipe = true; refresh(); focusSoon('wipe-no'); }, 'link', { id: 'wipe' }));
   return tile('Delete everything?', { cls: 'ask' }, h('p', null, 'Every day, bill, habit, wheel and goal goes, with the whole history. A device that is offline is cleared when it next connects. Without a backup file this cannot be undone.'),
     h('div.actions', null, button('Keep my data', () => { ui.confirmWipe = false; refresh(); focusSoon('wipe'); }, 'outline', { id: 'wipe-no' }),
       button('Yes, delete it all', async e => {
         e.currentTarget.disabled = true;
-        if (!await sync.wipe()) { toast('Nothing was deleted. This needs a connection, so try again when you are online.'); refresh(); return; }
+        if (!await sync.wipe()) { toast('The server did not answer, so this may not have happened. Check the connection and try again.'); refresh(); return; }
         resetUi(); delete root.dataset.theme; try { saveTheme('auto'); } catch { /* already blocked */ }
         location.hash = 'today'; refresh(); toast('Everything is deleted.');
       }, 'ink', { id: 'wipe-yes' })));

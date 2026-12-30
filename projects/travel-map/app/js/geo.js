@@ -49,7 +49,9 @@ function unroll(pts) {
   return pts.map((p, i) => { if (i && Math.abs(p[1]) < 89.9) { const d = p[0] - pts[i - 1][0]; if (d > 180) shift -= 360; else if (d < -180) shift += 360; } return [p[0] + shift, p[1]]; });
 }
 /** Turns a bundled map file into shapes of [lng, lat] rings plus the raw border lines. */
-export function decodeMap(t) {
+export function decodeMap(t) { const g = decodeSteps(t); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+/** The same work with a pause after every piece, for a page that must stay quick to the touch. */
+export function* decodeSteps(t) {
   const lines = t.arcs.map(arc => {
     let x = 0, y = 0;
     return arc.map(([dx, dy]) => [(x += dx) * t.scale[0] + t.translate[0], (y += dy) * t.scale[1] + t.translate[1]]);
@@ -67,14 +69,16 @@ export function decodeMap(t) {
     if (Math.abs(turn) > 180) r.push([r[r.length - 1][0], -90], [r[0][0], -90]);
     return r;
   };
-  const shapes = t.shapes.map(s => ({
-    name: s.name,
-    polys: s.polys.map(p => {
+  yield; const shapes = [];
+  for (const s of t.shapes) {
+    const polys = [];
+    for (const p of s.polys) {
       const rings = p.map(ring), box = [Infinity, Infinity, -Infinity, -Infinity];
       for (const r of rings) for (const [x, y] of r) { box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); }
-      return { rings, box };
-    }),
-  }));
+      polys.push({ rings, box }); yield;
+    }
+    shapes.push({ name: s.name, polys });
+  }
   // A line used by two shapes is a shared border; used once, it is a coast.
   return { shapes, borders: lines.filter((_, i) => uses[i] > 1).map(unroll) };
 }

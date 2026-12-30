@@ -1,13 +1,12 @@
-import { AREAS, PARTS, addDays, dateIn, dayDiff, daysInMonth, formatDate, formatMoney, formatMonth, level, scoreDay, todayKey } from './core.js';
+import { AREAS, PARTS, addDays, dateIn, dayDiff, daysInMonth, formatDate, formatMoney, formatMonth, goalsIn, level, scoreDay, todayKey, yearEnd, yearOf, yearRange, yearStart } from './core.js';
 import * as store from './store.js';
 import { h, ui, icons, button, tile, feature, statement, act, refresh, $ } from './ui.js';
 import { PART_LABEL, whereInYear } from './today.js';
 
 const METRICS = [['score', 'Day score'], ...PARTS.map(k => [k, PART_LABEL[k]]), ['money', 'Spending']];
-const FIRST = '2027-01-01', LAST = '2027-12-31';
 
 // Returns a function: day -> { pct for the shade, text, raw } or null when there is nothing to show.
-function reader(s) {
+function reader(s, FIRST, LAST) {
   const spend = {};
   let max = 0;
   for (const x of s.money.spending) if (x.date >= FIRST && x.date <= LAST) max = Math.max(max, spend[x.date] = (spend[x.date] ?? 0) + x.amount);
@@ -22,11 +21,14 @@ function reader(s) {
 }
 
 export function yearView() {
-  const s = store.get(), today = todayKey(), read = reader(s), money = ui.metric === 'money';
+  const s = store.get(), today = todayKey(), thisYear = yearOf(today), { first, last } = yearRange(s, today);
+  const year = Math.min(last, Math.max(first, ui.year ?? thisYear)), FIRST = yearStart(year), LAST = yearEnd(year), goals = goalsIn(s, year);
+  const read = reader(s, FIRST, LAST), money = ui.metric === 'money', wait = dayDiff(today, FIRST);
+  const turn = n => () => { ui.year = year + n === thisYear ? null : year + n; ui.cell = null; refresh(); };
   const logged = Object.keys(s.days).filter(k => k >= FIRST && k <= LAST);
   const avg = logged.length ? Math.round(logged.reduce((a, k) => a + scoreDay(s.days[k]).total, 0) / logged.length) : null;
-  const chosen = ui.cell ?? (today >= FIRST && today <= LAST ? today : FIRST);
-  const title = dayDiff(today, FIRST) > 0 ? whereInYear(today) : avg === null ? 'A year of open water.' : `${logged.length} ${logged.length === 1 ? 'day' : 'days'} on the chart.`;
+  const chosen = ui.cell && yearOf(ui.cell) === year ? ui.cell : year === thisYear ? today : FIRST;
+  const title = wait > 0 ? `${year} starts ${wait === 1 ? 'tomorrow' : `in ${wait} days`}.` : avg === null ? (year === thisYear ? 'A year of open water.' : `No days logged in ${year}.`) : `${logged.length} ${logged.length === 1 ? 'day' : 'days'} on the chart.`;
   const pick = key => { ui.cell = key; refresh(); setTimeout(() => $('c-' + key)?.focus(), 40); };
   const cell = (key, m, d, v) => {
     const words = `${formatDate(key, { weekday: 'short', month: 'long', day: 'numeric' })}\n${v ? v.text : key > today ? 'Still to come' : 'Nothing logged'}`;
@@ -34,7 +36,7 @@ export function yearView() {
     return h('button', { type: 'button', id: 'c-' + key, class: cls, tabindex: key === chosen ? 0 : -1, 'data-key': key, 'data-tip': words, 'aria-label': words.replace('\n', ': '), 'aria-pressed': String(key === chosen), vars: { '--m': String(m), '--d': String(d) } });
   };
   const months = Array.from({ length: 12 }, (_, i) => {
-    const m = i + 1, ym = `2027-${String(m).padStart(2, '0')}`, vals = [];
+    const m = i + 1, ym = `${year}-${String(m).padStart(2, '0')}`, vals = [];
     const cells = Array.from({ length: daysInMonth(ym) }, (_, d) => { const key = dateIn(ym, d + 1), v = read(key); if (v) vals.push(v.raw); return cell(key, m, d + 1, v); });
     const total = vals.reduce((a, b) => a + b, 0);
     const text = !vals.length ? '' : money ? new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(total / 100) : String(Math.round(total / vals.length));
@@ -44,7 +46,7 @@ export function yearView() {
     const k = e.target.dataset?.key; if (!k) return;
     // On a phone months run across and days run down, so the arrow keys follow the picture.
     const tall = matchMedia('(max-width: 760px)').matches;
-    const month = n => { const m = +k.slice(5, 7) + n; return m < 1 || m > 12 ? k : dateIn(`2027-${String(m).padStart(2, '0')}`, +k.slice(8)); };
+    const month = n => { const m = +k.slice(5, 7) + n; return m < 1 || m > 12 ? k : dateIn(`${year}-${String(m).padStart(2, '0')}`, +k.slice(8)); };
     const day = n => addDays(k, n);
     const moves = { ArrowRight: () => tall ? month(1) : day(1), ArrowLeft: () => tall ? month(-1) : day(-1), ArrowDown: () => tall ? day(1) : month(1), ArrowUp: () => tall ? day(-1) : month(-1), Home: () => FIRST, End: () => LAST };
     if (!moves[e.key]) return;
@@ -54,17 +56,21 @@ export function yearView() {
   };
   const v = read(chosen);
   return [
-    statement(title, avg === null ? 'Every day of 2027 has a square. The brighter the blue, the fuller the day.' : `Average day score ${avg}. ${whereInYear(today)}`),
+    statement(title, avg === null ? `Every day of ${year} has a square. The brighter the blue, the fuller the day.` : `Average day score ${avg}. ${year === thisYear ? whereInYear(today) : ''}`.trim(), [
+      h('span.month', { id: 'year-shown' }, String(year)),
+      year !== thisYear && button('This year', () => { ui.year = null; ui.cell = null; refresh(); }, 'link', { id: 'year-now' }),
+      button(icons.prev(), turn(-1), 'round', { id: 'year-prev', 'aria-label': 'Previous year', disabled: year <= first }),
+      button(icons.next(), turn(1), 'round', { id: 'year-next', 'aria-label': 'Next year', disabled: year >= last })]),
     feature('Year chart',
       h('div.year-bar', null,
         h('label.pick', null, h('span', null, 'Show'), h('select', { id: 'metric', onchange: e => { ui.metric = e.target.value; refresh(); } }, METRICS.map(([k, n]) => h('option', { value: k, selected: k === ui.metric }, n)))),
         h('div.scale', { 'aria-hidden': 'true' }, 'Less', [1, 2, 3, 4, 5].map(i => h('i', { class: 'cell l' + i })), 'More')),
-      h('div.year', { id: 'year-grid', role: 'group', 'aria-label': `2027, ${METRICS.find(([k]) => k === ui.metric)[1].toLowerCase()} by day. Use the arrow keys to move.`, onclick: e => { const k = e.target.dataset?.key; if (k) pick(k); }, onkeydown },
+      h('div.year', { id: 'year-grid', role: 'group', 'aria-label': `${year}, ${METRICS.find(([k]) => k === ui.metric)[1].toLowerCase()} by day. Use the arrow keys to move.`, onclick: e => { const k = e.target.dataset?.key; if (k) pick(k); }, onkeydown },
         Array.from({ length: 31 }, (_, d) => h('span.dlabel', { 'aria-hidden': 'true', vars: { '--d': String(d + 1) } }, d === 0 || (d + 1) % 5 === 0 ? String(d + 1) : '')),
         h('span.mavg.head', { vars: { '--m': '0' } }, money ? 'Total' : 'Average'), months),
       h('div.chosen-day', null, h('p', { 'aria-live': 'polite' }, h('strong', null, formatDate(chosen)), h('span', null, v ? v.text : chosen > today ? 'Still to come' : 'Nothing logged')),
         chosen <= today && button('Open this day', () => { ui.day = chosen === today ? null : chosen; location.hash = 'today'; }, 'outline', { id: 'open-day' }))),
-    tile('Goals for 2027', { side: h('a.more', { href: '#settings' }, 'Edit goals') }, s.goals.length ? h('ul.rows', null, s.goals.map(g => h('li.row' + (g.done ? '.done' : ''), null,
+    tile(`Goals for ${year}`, { side: h('a.more', { href: '#settings', onclick: () => { ui.goalYear = year; } }, 'Edit goals') }, goals.length ? h('ul.rows', null, goals.map(g => h('li.row' + (g.done ? '.done' : ''), null,
       h('button.habit', { type: 'button', id: 'goal-' + g.id, 'aria-pressed': String(g.done), onclick: () => act(() => store.change(n => { const x = n.goals.find(x => x.id === g.id); x.done = !x.done; }), !g.done && 'Done. One for the logbook.') },
         h('span.tick', { 'aria-hidden': 'true' }, icons.check()), h('span.name', null, g.text), g.area && h('span.area', null, AREAS.find(([k]) => k === g.area)[1]))))) : h('p.empty', null, 'No goals yet. Two or three is plenty for a year.')),
   ];

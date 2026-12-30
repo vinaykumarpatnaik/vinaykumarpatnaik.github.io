@@ -1,9 +1,10 @@
 // Strict checks for anything that enters the app: backups, setup JSON and saved data.
 // Unknown fields, wrong types and out-of-range values are refused, never repaired.
-import { VERSION, AREAS, CURRENCIES, DAY_NAMES, isDate, isMonth } from './core.js';
+import { VERSION, AREAS, CURRENCIES, DAY_NAMES, FIRST_YEAR, LAST_YEAR, isDate, isMonth } from './core.js';
 
-export const MAX_BYTES = 4 * 1024 * 1024;
-export const LIMITS = { name: 80, habits: 200, goals: 50, items: 500, spending: 10000, entries: 2000, days: 5000, tasks: 12, months: 600 };
+// Room for as many years as the server's own store can hold, so every backup can be restored.
+export const MAX_BYTES = 24 * 1024 * 1024;
+export const LIMITS = { name: 80, habits: 1000, goals: 1000, items: 2000, spending: 20000, entries: 5000, days: 10000, tasks: 500, months: 600 };
 const areaKeys = AREAS.map(([k]) => k);
 
 export class ImportError extends Error {}
@@ -50,11 +51,17 @@ export const MONEY = 1e11;
 const daily = (v, p) => { obj(v, p, ['water', 'sleep', 'move']); return { water: num(v.water, p + ' water', 1, 30), sleep: num(v.sleep, p + ' sleep', 1, 16, false), move: num(v.move, p + ' movement', 1, 600) }; };
 const ids = (v, p) => unique(arr(v, p, LIMITS.habits, id), p);
 
-// Version 1 had no task ids. Anything malformed is left as it is, for the strict checks below to refuse.
+// Version 1 had no task ids, and version 2 held one year, 2027. Anything malformed is left as it is, for the strict checks below to refuse.
+const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 function upgrade(v) {
-  if (v?.v !== 1 || !v.days || typeof v.days !== 'object' || Array.isArray(v.days)) return v;
-  const days = Object.entries(v.days).map(([key, d]) => [key, Array.isArray(d?.tasks) ? { ...d, tasks: d.tasks.map((t, i) => t && typeof t === 'object' && !Array.isArray(t) ? { ...t, id: `task${key.replace(/\D/g, '')}${i}` } : t) } : d]);
-  return { ...v, v: VERSION, days: Object.fromEntries(days) };
+  const next = addTaskIds(v);
+  if (next?.v !== 2 || !Array.isArray(next.goals) || !isObject(next.money?.savings)) return next;
+  return { ...next, v: VERSION, money: { ...next.money, savings: { ...next.money.savings, was: {} } }, goals: next.goals.map(g => isObject(g) ? { ...g, year: 2027 } : g) };
+}
+function addTaskIds(v) {
+  if (v?.v !== 1 || !isObject(v.days)) return v;
+  const days = Object.entries(v.days).map(([key, d]) => [key, Array.isArray(d?.tasks) ? { ...d, tasks: d.tasks.map((t, i) => isObject(t) ? { ...t, id: `task${key.replace(/\D/g, '')}${i}` } : t) } : d]);
+  return { ...v, v: 2, days: Object.fromEntries(days) };
 }
 
 export function validateState(raw) {
@@ -69,7 +76,7 @@ export function validateState(raw) {
     return out;
   };
   const m = obj(v.money, 'Money', ['income', 'bills', 'spending', 'savings']);
-  const s = obj(m.savings, 'Savings', ['name', 'target', 'monthly', 'entries']);
+  const s = obj(m.savings, 'Savings', ['name', 'target', 'monthly', 'was', 'entries']);
   return {
     v: VERSION, ready: bool(v.ready, 'Ready'), currency: one(v.currency, 'Currency', CURRENCIES), daily: daily(v.daily, 'Daily goals'),
     habits: uniqueIds(arr(v.habits, 'Habit', LIMITS.habits, (x, p) => {
@@ -78,11 +85,11 @@ export function validateState(raw) {
       if (!days.length) fail(p, 'needs at least one day');
       return { id: id(x.id, p), name: text(x.name, p + ' name'), days, start: date(x.start, p + ' start'), end: x.end === null ? null : date(x.end, p + ' end') };
     }), 'Habits'),
-    goals: uniqueIds(arr(v.goals, 'Goal', LIMITS.goals, (x, p) => { obj(x, p, ['id', 'text', 'area', 'done']); return { id: id(x.id, p), text: text(x.text, p + ' text'), area: x.area === null ? null : one(x.area, p + ' area', areaKeys), done: bool(x.done, p + ' done') }; }), 'Goals'),
+    goals: uniqueIds(arr(v.goals, 'Goal', LIMITS.goals, (x, p) => { obj(x, p, ['id', 'text', 'area', 'done', 'year']); return { id: id(x.id, p), text: text(x.text, p + ' text'), area: x.area === null ? null : one(x.area, p + ' area', areaKeys), done: bool(x.done, p + ' done'), year: num(x.year, p + ' year', FIRST_YEAR, LAST_YEAR) }; }), 'Goals'),
     days: map(v.days, 'Days', LIMITS.days, isDate, (x, p) => {
       obj(x, p, ['tasks', 'due', 'done', 'water', 'sleep', 'move', 'goal']);
       return {
-        tasks: arr(x.tasks, p + ' task', LIMITS.tasks, (t, q) => { obj(t, q, ['id', 'text', 'done']); return { id: id(t.id, q), text: text(t.text, q), done: bool(t.done, q + ' done') }; }),
+        tasks: uniqueIds(arr(x.tasks, p + ' task', LIMITS.tasks, (t, q) => { obj(t, q, ['id', 'text', 'done']); return { id: id(t.id, q), text: text(t.text, q), done: bool(t.done, q + ' done') }; }), p + ' tasks'),
         due: ids(x.due, p + ' habits due'), done: ids(x.done, p + ' habits done'),
         water: num(x.water, p + ' water', 0, 60), sleep: num(x.sleep, p + ' sleep', 0, 24, false), move: num(x.move, p + ' movement', 0, 1440), goal: daily(x.goal, p + ' goals'),
       };
@@ -93,6 +100,7 @@ export function validateState(raw) {
       spending: uniqueIds(arr(m.spending, 'Spending', LIMITS.spending, (x, p) => { obj(x, p, ['id', 'name', 'amount', 'date']); return { id: id(x.id, p), name: text(x.name, p + ' name'), amount: num(x.amount, p + ' amount', 1, MONEY), date: date(x.date, p + ' date') }; }), 'Spending'),
       savings: {
         name: text(s.name, 'Savings name', 0), target: num(s.target, 'Savings target', 0, MONEY), monthly: num(s.monthly, 'Monthly savings', 0, MONEY),
+        was: map(s.was, 'Earlier savings plan', LIMITS.months, isMonth, (x, p) => num(x, p, 0, MONEY)),
         entries: uniqueIds(arr(s.entries, 'Savings entry', LIMITS.entries, (x, p) => { obj(x, p, ['id', 'amount', 'date']); return { id: id(x.id, p), amount: num(x.amount, p + ' amount', 1, MONEY), date: date(x.date, p + ' date') }; }), 'Savings entries'),
       },
     },
@@ -121,12 +129,14 @@ export function validateSetup(v) {
 }
 
 export function parseImport(raw) {
-  if (new TextEncoder().encode(raw).length > MAX_BYTES) fail('The file', 'is over 4 MB');
+  if (new TextEncoder().encode(raw).length > MAX_BYTES) fail('The file', `is over ${MAX_BYTES / 1024 / 1024} MB`);
   const body = raw.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```$/, '');
   if (!body) fail('Nothing to import:', 'choose a file or paste the JSON first');
   let v;
   try { v = JSON.parse(body); } catch { fail('This', 'is not valid JSON. Copy the whole block, from { to }'); }
-  if (v?.kind === 'life-2027-setup') return { kind: 'setup', data: validateSetup(v) };
-  if (v?.kind === 'life-2027-backup') { obj(v, 'The backup', ['kind', 'saved', 'data']); date(v.saved, 'Backup date'); return { kind: 'backup', saved: v.saved, data: validateState(v.data) }; }
+  // The first version of the app named its files after 2027. Those still open.
+  const kind = typeof v?.kind === 'string' ? v.kind.replace(/^life-2027-/, 'life-dashboard-') : '';
+  if (kind === 'life-dashboard-setup') return { kind: 'setup', data: validateSetup(v) };
+  if (kind === 'life-dashboard-backup') { obj(v, 'The backup', ['kind', 'saved', 'data']); date(v.saved, 'Backup date'); return { kind: 'backup', saved: v.saved, data: validateState(v.data) }; }
   return fail('This', 'is not a backup or setup made for this dashboard');
 }

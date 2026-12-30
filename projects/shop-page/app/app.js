@@ -157,7 +157,6 @@ function addLine(line) {
     same.qty += line.qty;
   } else if (basket.length >= MAX_LINES) { say('Your basket is full. Please contact us for a bigger order.'); return false; }
   else basket.push(line);
-  if (sent) sent = false;
   changed();
   say(`${line.qty} ${itemOf(shop, line).name} added. ${totals(shop, basket).count} in your basket.`);
   const button = $(`add-${line.c}-${line.i}`);
@@ -165,7 +164,7 @@ function addLine(line) {
   return true;
 }
 const quickAdd = (c, i) => addLine({ c, i, picks: [], qty: 1 });
-function changed() { drawBasket(); markAdded(); }
+function changed() { sent = false; drawBasket(); markAdded(); } // a changed basket is a new message
 
 function setQty(line, qty) {
   if (qty < 1) basket = basket.filter(l => l !== line); else line.qty = Math.min(qty, MAX_QTY);

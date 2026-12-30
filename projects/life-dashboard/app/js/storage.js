@@ -1,6 +1,6 @@
 // Demo storage: memory only. Nothing is read from or kept on the device.
 const kept = new Map();
-export const PREFIX = 'life-2027-demo';
+export const PREFIX = 'life-dashboard-demo';
 export const read = key => kept.get(key) ?? null;
 export const write = (key, text) => { kept.set(key, text); };
 export const remove = key => { kept.delete(key); };

@@ -1,7 +1,7 @@
 // Pure rules: dates, streaks, score and money. No browser APIs, so Node can test it.
 import { now } from './clock.js';
 
-export const VERSION = 2;
+export const VERSION = 3;
 export const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export const AREAS = [
   ['home', 'Home'], ['body', 'Body'], ['mind', 'Mind'], ['money', 'Money'],
@@ -25,6 +25,13 @@ export const monthOf = key => key.slice(0, 7);
 export const daysInMonth = ym => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
 export const addMonths = (ym, n) => { const [y, m] = ym.split('-').map(Number); const t = y * 12 + m - 1 + n; return `${Math.floor(t / 12)}-${p2(t % 12 + 1)}`; };
 export const dateIn = (ym, day) => `${ym}-${p2(Math.min(day, daysInMonth(ym)))}`;
+export const yearOf = key => Number(key.slice(0, 4));
+export const FIRST_YEAR = 2020, LAST_YEAR = 2090;
+export const yearStart = y => `${y}-01-01`;
+export const yearEnd = y => `${y}-12-31`;
+export const daysInYear = y => dayDiff(yearStart(y), yearEnd(y)) + 1;
+/** The year goals are made for: in December that is already the next one. */
+export const planningYear = today => yearOf(today) + (today.slice(5, 7) === '12' ? 1 : 0);
 export const isDate = s => typeof s === 'string' && /^20\d\d-\d\d-\d\d$/.test(s) && !Number.isNaN(utc(s)) && fromUtc(utc(s)) === s;
 export const isMonth = s => typeof s === 'string' && /^20\d\d-(0[1-9]|1[0-2])$/.test(s);
 export const formatDate = (key, opts = { weekday: 'long', month: 'long', day: 'numeric' }, locale) =>
@@ -83,12 +90,24 @@ export const level = pct => Math.min(5, Math.floor(pct / 20) + 1); // 1..5
 export const activeIn = (list, ym) => list.filter(i => i.start <= ym && (!i.end || i.end >= ym));
 const sum = (list, f = x => x.amount) => list.reduce((s, x) => s + f(x), 0);
 
+// The plan can change; months before the change keep the one they had. `was` holds, for each such month, the plan up to and including it.
+export function planIn(savings, ym) {
+  const until = Object.keys(savings.was).filter(m => m >= ym).sort()[0];
+  return until ? savings.was[until] : savings.monthly;
+}
+export function setPlan(savings, monthly, ym) {
+  if (monthly === savings.monthly) return;
+  const before = addMonths(ym, -1);
+  savings.was[before] ??= planIn(savings, before);
+  savings.monthly = monthly;
+}
+
 export function monthSummary(state, ym, today) {
   const { money } = state, now = monthOf(today);
   const income = sum(activeIn(money.income, ym));
   const list = activeIn(money.bills, ym);
   const bills = sum(list), paid = sum(list.filter(b => b.paid.includes(ym)));
-  const savings = money.savings.monthly;
+  const savings = planIn(money.savings, ym);
   const spent = sum(money.spending.filter(s => monthOf(s.date) === ym));
   const left = income - bills - savings - spent;
   const phase = ym < now ? 'past' : ym > now ? 'future' : 'now';
@@ -113,11 +132,13 @@ export const savedTotal = state => sum(state.money.savings.entries);
 export function endItem(list, id, ym) {
   return list.flatMap(i => i.id !== id ? [i] : i.start >= ym ? [] : [{ ...i, end: addMonths(ym, -1) }]);
 }
+// Two devices that edit the same item in the same month name the new part alike, so they meet in one item instead of two.
+const laterId = (id, ym) => (id.length === 25 ? id.slice(0, 19) : id.slice(0, 26)) + ym.replace('-', '');
 export function editItem(list, id, ym, changes, freshId) {
   return list.flatMap(i => {
     if (i.id !== id) return [i];
     if (i.start >= ym) return [{ ...i, ...changes }];
-    const next = { ...i, ...changes, id: freshId, start: ym };
+    const name = laterId(id, ym), next = { ...i, ...changes, id: list.some(x => x.id === name) ? freshId : name, start: ym };
     const old = { ...i, end: addMonths(ym, -1) };
     if (i.paid) { next.paid = i.paid.filter(m => m >= ym); old.paid = i.paid.filter(m => m < ym); }
     return [old, next];
@@ -144,6 +165,15 @@ export function formatMoney(value, currency, { trim = false, locale } = {}) {
   return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 }
 
+/* ---------- years ---------- */
+/** The years worth showing: from the first one with anything in it to next year. */
+export function yearRange(state, today) {
+  const here = yearOf(today), m = state.money;
+  const used = [...Object.keys(state.days), ...Object.keys(state.wheel), ...m.spending.map(x => x.date), ...m.savings.entries.map(x => x.date)].map(yearOf).concat(state.goals.map(g => g.year));
+  return { first: used.reduce((a, b) => Math.min(a, b), here), last: used.reduce((a, b) => Math.max(a, b), here + 1) };
+}
+export const goalsIn = (state, y) => state.goals.filter(g => g.year === y);
+
 /* ---------- life wheel ---------- */
 export function wheelStats(ratings) {
   const rated = AREAS.map(([k]) => [k, ratings?.[k] || 0]).filter(([, v]) => v > 0);
@@ -160,6 +190,6 @@ export const emptyState = () => ({
   v: VERSION, ready: false, currency: 'USD',
   daily: { water: 8, sleep: 8, move: 30 },
   habits: [], goals: [], days: {},
-  money: { income: [], bills: [], spending: [], savings: { name: '', target: 0, monthly: 0, entries: [] } },
+  money: { income: [], bills: [], spending: [], savings: { name: '', target: 0, monthly: 0, was: {}, entries: [] } },
   wheel: {},
 });

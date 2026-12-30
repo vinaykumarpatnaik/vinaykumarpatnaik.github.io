@@ -61,7 +61,7 @@ export function act(run, message, { undo = false } = {}) {
 
 /* ---------- rendering ---------- */
 let view = () => [], pointerDown = false, queued = false;
-const fresh = () => ({ day: null, month: null, metric: 'score', cell: null, edit: null, allSpend: null, wheelMonth: null, pending: null, pendingError: '', confirmWipe: false, scene: null, log: null, logGroup: '', keepAsk: null, moveLater: false });
+const fresh = () => ({ day: null, month: null, metric: 'score', cell: null, year: null, goalYear: null, edit: null, allSpend: null, wheelMonth: null, pending: null, pendingError: '', confirmWipe: false, scene: null, log: null, logGroup: '', keepAsk: null, moveLater: false, leaveAnyway: false });
 export const ui = fresh();
 export const resetUi = () => Object.assign(ui, fresh());
 export const setView = f => { view = f; };
@@ -79,7 +79,14 @@ export function render({ keep = true } = {}) {
   const el = $(inside);
   if (!el || el.disabled) { main.querySelector('h1')?.focus({ preventScroll: true }); return; }
   el.focus({ preventScroll: true });
-  if (typed) { el.value = typed.value; if (typed.at !== null) try { el.setSelectionRange(typed.at, typed.at); } catch { /* number inputs have no caret */ } }
+  if (typed) {
+    // The browser reports a change only for text typed into this very field, so text carried over a redraw is reported here.
+    let told = false;
+    el.addEventListener('change', () => { told = true; });
+    el.addEventListener('blur', () => { if (!told && !drawing && el.value !== el.defaultValue) el.dispatchEvent(new Event('change', { bubbles: true })); });
+    el.value = typed.value;
+    if (typed.at !== null) try { el.setSelectionRange(typed.at, typed.at); } catch { /* number inputs have no caret */ }
+  }
 }
 // A redraw between press and release would swallow the click, so wait for the release.
 export function refresh() { queued = true; if (!pointerDown) setTimeout(flush, 0); }

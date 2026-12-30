@@ -96,16 +96,16 @@ export function readPlace(v) {
 export function readTime(v, offsetMinutes) {
   if (typeof v !== 'string') return null;
   const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d)(?:\.(\d{1,9}))?)?\s*(Z|[+-]\d\d:?\d\d)?$/i.exec(v.trim());
-  if (!m) return null;
+  if (!m || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31 || +m[4] > 24 || +m[5] > 59) return null;
   let t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0), +((m[7] || '0') + '00').slice(0, 3));
   let off = null;
   if (m[8] && m[8].toUpperCase() !== 'Z') {
     const d = m[8].replace(':', ''); off = (d[0] === '-' ? -1 : 1) * (+d.slice(1, 3) * 60 + +d.slice(3, 5));
+    if (Math.abs(off) > 900) return null;
     t -= off * 60000;
   }
   const given = num(offsetMinutes);
-  if (off === null && Number.isFinite(given)) { off = given; if (!m[8]) t -= off * 60000; }
-  if (off !== null && Math.abs(off) > 900) off = null;
+  if (off === null && Math.abs(given) <= 900) { off = given; if (!m[8]) t -= off * 60000; }
   return t > T_MIN && t < T_MAX ? { t, off } : null;
 }
 function takeoutTime(d, key) {
@@ -114,7 +114,7 @@ function takeoutTime(d, key) {
   const ms = num(o[key + 'Ms']); return ms > T_MIN && ms < T_MAX ? { t: ms, off: null } : null;
 }
 
-const HOME = /^(TYPE_)?(INFERRED_)?HOME$/i;
+const HOME = /^(TYPE_)?(INFERRED[_ ])?HOME$/i;
 
 /** One list item to { kind, s, e, off, ... } or null when it is not usable. */
 export function readItem(item) {
@@ -147,6 +147,9 @@ export function readItem(item) {
   }
   return null;
 }
+
+/** Things a normal export holds that are not journeys, such as trip memories. They are no fault in the file. */
+const isExtra = item => { const o = obj(item); return !!o && (!!obj(o.timelineMemory) || (Array.isArray(o.timelinePath) && !o.timelinePath.length)); };
 
 function readTakeout(o) {
   const v = obj(o.placeVisit) || obj(o.activitySegment); if (!v) return null;
@@ -182,11 +185,12 @@ export async function readFiles(files, onProgress = () => {}) {
   for (const file of files) {
     let fromFile = 0;
     const split = new ItemSplitter((text, list) => {
-      let seg = null; try { seg = readItem(JSON.parse(text)); } catch { /* counted as junk below */ }
-      if (!seg) { junk++; return; }
+      let item = null, seg = null; try { item = JSON.parse(text); seg = readItem(item); } catch { /* counted as junk below */ }
+      if (!seg) { if (!isExtra(item)) junk++; return; }
+      fromFile++;
       const id = `${seg.kind}|${seg.s}|${seg.e}|${seg.at || seg.a || seg.path[0]}`;
       if (seen.has(id)) return;
-      seen.add(id); segments.push(seg); fromFile++;
+      seen.add(id); segments.push(seg);
       formats.add(list === 'array' ? 'iphone' : list === 'semanticSegments' ? 'android' : 'takeout');
     });
     try {

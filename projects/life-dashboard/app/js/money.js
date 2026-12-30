@@ -1,4 +1,4 @@
-import { activeIn, addMonths, billStatus, dateIn, daysInMonth, editItem, endItem, formatDate, formatMoney, formatMonth, isDate, monthOf, monthSummary, parseMoney, savedTotal, todayKey } from './core.js';
+import { activeIn, addMonths, billStatus, dateIn, daysInMonth, endItem, formatDate, formatMoney, formatMonth, isDate, monthOf, monthSummary, setPlan, parseMoney, savedTotal, todayKey } from './core.js';
 import * as store from './store.js';
 import { cleanText } from './schema.js';
 import { h, ui, icons, button, field, tile, feature, statement, act, refresh, toast, focusSoon, $ } from './ui.js';
@@ -91,9 +91,8 @@ function itemForm(kind, ym, item, name) {
     const day = bill ? Number($(p + '-day').value) : 0;
     if (bill && !(Number.isInteger(day) && day >= 1 && day <= 31)) { toast('The due day is a number from 1 to 31.'); $(p + '-day').focus(); return; }
     const changes = { name: label, amount, ...(bill && { day }) }, id = store.newId(), once = $(p + '-repeat')?.value === 'once';
-    if (!act(() => store.change(s => {
-      if (item) s.money[kind] = editItem(s.money[kind], item.id, ym, changes, id);
-      else s.money[kind].push({ id, ...changes, ...(bill && { paid: [] }), start: ym, end: once ? ym : null });
+    if (!act(() => item ? store.editRepeating(kind, item.id, ym, changes) : store.change(s => {
+      s.money[kind].push({ id, ...changes, ...(bill && { paid: [] }), start: ym, end: once ? ym : null });
     }), item ? 'Changes saved.' : `Added ${label}.`, { undo: true })) return;
     if (item) { ui.edit = null; refresh(); } else { for (const f of ['-name', '-amount', '-day']) if ($(p + f)) $(p + f).value = ''; $(p + '-name').focus(); }
   };
@@ -141,7 +140,7 @@ function savingsBlock(s, ym, today) {
     const target = readAmount('save-target', true); if (target === null) return;
     const monthly = readAmount('save-monthly', true); if (monthly === null) return;
     const name = cleanText($('save-name').value).slice(0, 80);
-    if (act(() => store.change(n => { Object.assign(n.money.savings, { name, target, monthly }); }), 'Savings goal saved.')) { ui.edit = null; refresh(); }
+    if (act(() => store.change(n => { Object.assign(n.money.savings, { name, target }); setPlan(n.money.savings, monthly, monthOf(today)); }), 'Savings goal saved.')) { ui.edit = null; refresh(); }
   } }, field('Saving for', h('input', { id: 'save-name', maxlength: 80, value: g.name, placeholder: 'Emergency fund', autocomplete: 'off' })), field('Target', amountInput('save-target', plain(g.target))), field('Plan each month', amountInput('save-monthly', plain(g.monthly))),
     h('button.tinted', { type: 'submit' }, 'Save goal'), button('Cancel', () => { ui.edit = null; refresh(); }, 'link', { id: 'save-cancel' })));
   const open = button(g.target || g.monthly ? 'Edit goal' : 'Set a goal', () => { ui.edit = 'savings'; refresh(); focusSoon('save-name'); }, 'link', { id: 'save-open' });

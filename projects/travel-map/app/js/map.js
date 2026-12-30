@@ -1,5 +1,5 @@
 // Draws the map, the route and the camera on any canvas: the page, the picture and the video.
-import { decodeMap, mercX, mercY, unmercY, wrapLng } from './geo.js';
+import { decodeSteps, mercX, mercY, unmercY, wrapLng } from './geo.js';
 
 const UNIT = 1000;                 // one world is 1000 units wide, which keeps canvas numbers comfortable
 const OUTRO = 2.5, EASE = 0.8;     // seconds
@@ -26,19 +26,28 @@ function boxOf(pts) {
   for (const [lng, lat] of pts) { const x = mercX(lng), y = mercY(lat); b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
   return b;
 }
-function layer(topology) {
-  const m = decodeMap(topology);
-  return {
-    land: m.shapes.flatMap(s => s.polys.map(p => { const path = new Path2D(); p.rings.forEach(r => trace(path, r, true)); return { path, box: boxOf(p.rings.flat()) }; })),
-    borders: m.borders.map(l => { const path = new Path2D(); trace(path, l); return { path, box: boxOf(l) }; }),
-  };
+function* layerSteps(topology) {
+  const m = yield* decodeSteps(topology), land = [], borders = [];
+  for (const s of m.shapes) for (const p of s.polys) { const path = new Path2D(); p.rings.forEach(r => trace(path, r, true)); land.push({ path, box: boxOf(p.rings.flat()) }); yield; }
+  for (const l of m.borders) { const path = new Path2D(); trace(path, l); borders.push({ path, box: boxOf(l) }); yield; }
+  return { land, borders };
 }
+/** Runs steps a few milliseconds at a time, so slow phones never freeze. Not setTimeout: hidden tabs hold that back. */
+export async function inSlices(steps, ms = 5) {
+  for (let from = performance.now(); ;) {
+    const r = steps.next(); if (r.done) return r.value;
+    if (performance.now() - from < ms) continue;
+    await new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+    from = performance.now();
+  }
+}
+const layer = topology => inSlices(layerSteps(topology));
 /** The small map comes first; the detailed one follows when a file is opened. */
 export async function loadMap(detailed) {
   const get = async f => { const r = await fetch('data/' + f); if (!r.ok) throw new Error('map'); return r.json(); };
-  if (!detailed) return { low: layer(await get('world-low.json')) };
+  if (!detailed) return { low: await layer(await get('world-low.json')) };
   const [high, states] = await Promise.all(['world.json', 'states.json'].map(get));
-  return { high: layer(high), states: layer(states).borders };
+  return { high: await layer(high), states: (await layer(states)).borders };
 }
 
 /** Prepares a built year for drawing. */

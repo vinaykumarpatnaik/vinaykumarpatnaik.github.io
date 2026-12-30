@@ -1,4 +1,4 @@
-import { AREAS, PARTS, addDays, dayDiff, formatDate, formatMoney, habitRuns, monthOf, monthSummary, newDay, scoreDay, streak, todayKey } from './core.js';
+import { AREAS, PARTS, addDays, dayDiff, daysInYear, formatDate, formatMoney, habitRuns, monthOf, monthSummary, newDay, scoreDay, streak, todayKey, yearOf, yearStart } from './core.js';
 import * as store from './store.js';
 import { h, ui, icons, button, tile, feature, statement, act, refresh, toast } from './ui.js';
 import { spendForm } from './money.js';
@@ -8,11 +8,7 @@ export const PART_LABEL = { tasks: 'Top three', habits: 'Habits', water: 'Water'
 const r1 = n => Math.round(n * 10) / 10;
 const WORD = ['No', 'One', 'Two', 'Three'];
 
-export function whereInYear(today) {
-  const to = dayDiff(today, '2027-01-01');
-  if (to > 0) return to === 1 ? '2027 starts tomorrow.' : `2027 starts in ${to} days.`;
-  return today <= '2027-12-31' ? `Day ${1 - to} of 365.` : '';
-}
+export const whereInYear = today => `Day ${dayDiff(yearStart(yearOf(today)), today) + 1} of ${daysInYear(yearOf(today))}.`;
 function headline(day, score, isToday, key) {
   if (!isToday) return score.total ? `${formatDate(key, { weekday: 'long' })} reached ${score.total}.` : `${formatDate(key, { weekday: 'long' })} is open.`;
   if (score.total === 100) return 'Today is complete.';
