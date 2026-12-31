@@ -172,6 +172,15 @@
   .card h3{font-size:var(--t-md);line-height:1.14;font-weight:700;letter-spacing:-0.02em;margin-bottom:var(--s1);text-wrap:balance}
   .card .meta{color:var(--muted);font-size:var(--t-sm);margin-bottom:var(--s2)}
   .card p{color:var(--body)}
+  /* The connector: words on the left, its route on the right. */
+  .card.lead{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:var(--s6);align-items:center;border-radius:var(--s4);padding:var(--s5)}
+  .card.lead > div{display:flex;flex-direction:column}
+  .card.lead h3{font-size:var(--t-lg)}
+  .card.lead .stand{margin-top:var(--s2);color:var(--muted);font-size:var(--t-sm)}
+  .path{list-style:none;display:grid;row-gap:var(--s3);padding-left:var(--s4);border-left:1px solid var(--hair)}
+  .path li{position:relative;display:flex;align-items:center;gap:var(--s2);font-weight:600}
+  .path svg{flex:none;width:var(--s5);height:var(--s5);fill:none;stroke:var(--link);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .path li:not(:last-child)::after{content:"";position:absolute;left:20px;top:calc(100% + 4px);height:var(--s2);width:1px;background:var(--hair)}
   .card .more{margin-top:auto;padding-top:var(--s3);font-size:var(--t-sm);font-weight:600}
 
   /* Footer */
@@ -187,6 +196,7 @@
     .tile{padding:var(--s4)}
     .row,.specs div{grid-template-columns:minmax(0,1fr);gap:var(--s1)}
     .cards,.cards.two{grid-template-columns:minmax(0,1fr)}
+    .card.lead h3{font-size:var(--t-md);line-height:1.33}
     .group + .group{margin-top:var(--s6)}
     .pricing{grid-template-columns:minmax(0,1fr);gap:var(--s4)}
     .reach li{padding:var(--s3) var(--s2)}
@@ -218,6 +228,8 @@
     section{padding-block:var(--s8)}
     footer{padding-block:var(--s8) var(--s6)}
     .lede{font-size:19px;margin-bottom:var(--s4)}
+    .card.lead{grid-template-columns:minmax(0,1fr);gap:var(--s4);padding:var(--s4)}
+    .path{padding:var(--s4) 0 0;border-left:0;border-top:1px solid var(--hair)}
   }
 </style>
 </head>
@@ -397,7 +409,25 @@
 
   <section id="projects" class="wrap" aria-labelledby="proj-h">
     <h2 id="proj-h">Projects</h2>
-    <p class="lede">Nine live demos and three academic projects.</p>
+    <p class="lede">An iPhone health connector, nine live demos and three academic projects.</p>
+    <div class="group">
+      <article class="card lead">
+        <div>
+          <h3>From my iPhone, straight to my dashboard</h3>
+          <div class="meta">Personal app, with an example to try</div>
+          <p>A connector that brings Apple Health numbers to my own dashboard, with no other health service in between. Two locks guard the way in. It fills empty places, never replaces what a person typed, and every open device updates live.</p>
+          <p class="stand">The server side is live and tested. My iPhone app is in progress and has not run on a real phone yet.</p>
+          <a class="more" href="projects/health-connector/">See how it works</a>
+        </div>
+        <ol class="path" aria-label="The way a number travels">
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 5h16a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM21 37h6M24 27l-5-5a3.5 3.5 0 0 1 5-4.5 3.5 3.5 0 0 1 5 4.5z"/></svg><span>iPhone</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 21h24a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V24a3 3 0 0 1 3-3zM15 21v-6a9 9 0 0 1 18 0v6M24 29v5"/></svg><span>First lock</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 32a8 8 0 1 0 16 0 8 8 0 1 0-16 0M22 26 39 9M31 17l6 6M36 12l4 4"/></svg><span>Second lock</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12c0-4 7-7 16-7s16 3 16 7-7 7-16 7-16-3-16-7zM8 12v24c0 4 7 7 16 7s16-3 16-7V12M8 24c0 4 7 7 16 7s16-3 16-7"/></svg><span>Own database</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 33V12a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v4M4 33h22M4 33a5 5 0 0 0 5 5h17M33 20h8a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V23a3 3 0 0 1 3-3zM36 37h2"/></svg><span>Every device</span></li>
+        </ol>
+      </article>
+    </div>
     <div class="group">
       <h3 class="group-h">Live demos</h3>
       <p class="group-note">Personal projects, built on my own time and not affiliated with or based on the work of any employer. Each runs on generated sample data in your browser, and every figure comes from its default run.</p>
@@ -447,7 +477,7 @@
         <div class="result">$103.40<small>Safe to spend today, after bills and savings</small></div>
         <h3>Life dashboard</h3>
         <div class="meta">Personal app, live demo</div>
-        <p>One page that opens on today: a score for the day, the three tasks that matter and what is safe to spend. On the sample day the score is 75 of 100, with one task left.</p>
+        <p>One page that opens on today: a score for the day, the three tasks that matter and what is safe to spend. It also charts steps, sleep and weight. On the sample day the score is 70 of 100, with one task left.</p>
         <a class="more" href="projects/life-dashboard/">Open the live demo</a>
       </article>
       <article class="card">
@@ -458,10 +488,10 @@
         <a class="more" href="projects/across-the-way/">Open the live demo</a>
       </article>
       <article class="card">
-        <div class="result">48,154 mi<small>Drawn from one made-up year</small></div>
+        <div class="result">48,000+ mi<small>Drawn from one made-up year</small></div>
         <h3>A year of travel, on a map</h3>
         <div class="meta">Personal app, live demo</div>
-        <p>An animated map built from a location export, entirely in the browser, with the home area hidden first. The made-up year has 8 trips across 7 countries.</p>
+        <p>An animated map built from a location export, entirely in the browser, with the home area hidden first. The made-up year has 8 trips across 7 countries, and you can draw a trip of your own.</p>
         <a class="more" href="projects/travel-map/">Open the live demo</a>
       </article>
       <article class="card">
