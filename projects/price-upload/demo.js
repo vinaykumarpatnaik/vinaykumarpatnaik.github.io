@@ -4,7 +4,7 @@ document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e =>
 'use strict';
 
 /* ---------- constants ---------- */
-const MARKET_CODES = ['US','CA','MX','BR','UK','DE','FR','ES','IT','AU','JP','SG'];
+const MARKET_CODES = ['US','CA','MX','BR','UK','DE','FR','ES','AU','JP'];
 const BATCH_SIZE = 500;        // SKUs per batch
 const MAX_RETRIES = 3;         // per batch
 const BACKOFF_MS = 300;        // doubles on every retry

@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What this shows, Concurrent price upload — Vinay Kumar Patnaik</title>
-<meta name="description" content="A live demo that uploads price files for 12 markets to a simulated pricing API, comparing a sequential uploader with a worker pool bounded by a semaphore.">
+<meta name="description" content="A live demo that uploads price files for 10 markets to a simulated pricing API, comparing a sequential uploader with a worker pool bounded by a semaphore.">
 <link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://vinaykumarpatnaik.com/projects/price-upload/">
 <link rel="icon" href="/images/avatar.png">
@@ -86,7 +86,7 @@
 <header class="head wrap">
   <p class="kind">Retail engineering</p>
   <h1>Concurrent price upload</h1>
-  <p class="sub">I built this to show how much faster a bulk price upload gets when you run it concurrently, without flooding the API. It uploads prices for 12 markets twice, once one batch at a time and once through a worker pool limited by a semaphore, so you can compare the two.</p>
+  <p class="sub">I built this to show how much faster a bulk price upload gets when you run it concurrently, without flooding the API. It uploads prices for 10 markets twice, once one batch at a time and once through a worker pool limited by a semaphore, so you can compare the two.</p>
   <p class="note">Personal project, built on my own time. It is not affiliated with, endorsed by or based on the code or data of any employer. Everything runs in your browser on sample data generated from a seeded random number generator, and all stores, products and figures are invented. There is no real API: every latency and time on this page is simulated.</p>
 </header>
 
