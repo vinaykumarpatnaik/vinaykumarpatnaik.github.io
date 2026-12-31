@@ -1,5 +1,5 @@
 // The "Trips you added" part of the page: the list, the form, the backup. The map itself is app.js.
-import { byDate, checkTrip, clash, dayNo, makeStore, mergeTrips, placeText, LIMITS } from './trips.js';
+import { byDate, checkTrip, clash, cleanLink, dayNo, makeStore, mergeTrips, placeText, siteOf, LIMITS } from './trips.js';
 import { findPlaces, makeIndex, readSpot, settle } from './places.js';
 import { listOf, plural, span } from './format.js';
 
@@ -49,7 +49,7 @@ function wrong(field, text) {
 
 /** changed(trip or null) redraws the map; show(id) moves it to one trip. Returns what the map needs. */
 export function ownTrips({ changed, show, calm }) {
-  const store = makeStore(() => page); let kept = store.read(), saved = true, editing = null, replaced = new Set(), undo = null, drawn = null, stops = [], count = 0;
+  const store = makeStore(() => page); let kept = store.read(), saved = true, editing = null, replaced = new Set(), undo = null, drawn = null, stops = [], links = [], count = 0;
   const from = placeBox($('own-from'), $('own-from-list'));
 
   // ---------- list ----------
@@ -61,9 +61,20 @@ export function ownTrips({ changed, show, calm }) {
       see.setAttribute('aria-label', `See ${name} on the map`); edit.setAttribute('aria-label', `Edit ${name}`);
       see.addEventListener('click', () => show(t)); edit.addEventListener('click', () => openForm(t));
       const words = make('div', 'own-words'); words.append(make('strong', 'name', name), make('span', '', `From ${t.from.name}${by ? ', ' + BY[by] : ''}.${replaced.has(t.id) ? ' Counts instead of your Timeline file on these days.' : ''}`));
+      if (t.note) words.append(...noteOf(t.note)); if (t.links) words.append(linksOf(t.links));
       const acts = make('div', 'own-acts'); acts.append(see, edit); li.append(make('span', 'when', dates(t)), words, acts); return li;
     }));
     $('own-clear').hidden = !list.length;
+  }
+  /** A long note is cut short, with a button for the rest. */
+  function noteOf(text) {
+    const p = make('p', 'own-note', text); if (text.length <= 240 && text.split('\n').length <= 4) return [p];
+    const b = make('button', 'more', 'Show the whole note'); b.type = 'button'; p.classList.add('short'); b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => { const short = p.classList.toggle('short'); b.textContent = short ? 'Show the whole note' : 'Show less'; b.setAttribute('aria-expanded', !short); }); return [p, b];
+  }
+  function linksOf(list) {
+    const ul = make('ul', 'own-links'); ul.append(...list.map(l => {
+      const li = make('li'), a = make('a', '', l.name || siteOf(l)); a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; if (l.name) a.append(' ', make('span', '', siteOf(l))); a.append(make('span', 'unseen', ', opens in a new tab')); li.append(a); return li; })); return ul;
   }
   /** Changes start from what is stored now, so a second open tab does not undo the first one's work. */
   function change(fn, focus) {
@@ -86,6 +97,18 @@ export function ownTrips({ changed, show, calm }) {
       s.on.min = $('own-start').value; s.on.max = $('own-end').value; });
     $('own-more').hidden = stops.length >= LIMITS.stops;
   }
+  function addLink(l, focus) {
+    const li = $('own-link').content.firstElementChild.cloneNode(true), n = ++count, link = { li, url: li.querySelector('.url input'), name: li.querySelector('.called input') };
+    for (const [f, c, id] of [[link.url, '.url', 'own-url-'], [link.name, '.called', 'own-called-']]) { f.id = id + n; li.querySelector(c + ' label').htmlFor = f.id; }
+    link.url.addEventListener('input', () => wrong(link.url));
+    if (l) { link.url.value = l.url; link.name.value = l.name || ''; }
+    li.querySelector('.drop-stop').addEventListener('click', () => { const k = links.indexOf(link); links.splice(k, 1); li.remove(); tidyLinks(); (links[k] || links[k - 1])?.url.focus(); if (!links.length) $('own-link-more').focus(); });
+    links.push(link); $('own-links').append(li); tidyLinks(); if (focus) link.url.focus();
+  }
+  function tidyLinks() {
+    links.forEach((l, k) => l.li.querySelector('.drop-stop').setAttribute('aria-label', `Remove link ${k + 1}`));
+    $('own-links').hidden = !links.length; $('own-link-more').hidden = links.length >= LIMITS.links; $('own-link-more').textContent = links.length ? 'Add another link' : 'Add a link';
+  }
   function openForm(t) {
     loadIndex(); editing = t || null; $('own-form').hidden = false; $('own-add').hidden = true; $('own-problem').hidden = true; say('');
     for (const f of $('own-form').querySelectorAll('[aria-invalid]')) wrong(f);
@@ -93,20 +116,24 @@ export function ownTrips({ changed, show, calm }) {
     const last = [...kept.trips].sort((a, b) => b.edited - a.edited)[0];
     from.set(t ? t.from : last?.from || null); $('own-start').value = t?.start || ''; $('own-end').value = t?.end || ''; $('own-end').min = t?.start || $('own-start').min;
     stops = []; $('own-stops').replaceChildren(); if (t) for (const s of t.stops) addStop(s); else addStop();
+    $('own-note').value = t?.note || ''; links = []; $('own-links').replaceChildren(); tidyLinks(); for (const l of t?.links || []) addLink(l);
     $('own-form').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); (from.place ? t ? $('own-form-h') : $('own-start') : from.input).focus({ preventScroll: true });
   }
   function shutForm() { $('own-form').hidden = true; $('own-add').hidden = false; editing = null; }
   $('own-start').addEventListener('change', () => { const s = $('own-start').value; if (dayNo(s) !== null) { $('own-end').min = s; if (!$('own-end').value) $('own-end').value = s; } wrong($('own-start')); tidy(); });
   $('own-end').addEventListener('change', () => { wrong($('own-end')); tidy(); });
   $('own-more').addEventListener('click', () => addStop(null, true));
+  $('own-link-more').addEventListener('click', () => addLink(null, true));
   $('own-cancel').addEventListener('click', () => { shutForm(); $('own-add').focus(); });
   $('own-form').addEventListener('submit', async e => {
     e.preventDefault(); await loadIndex(); $('own-problem').hidden = true; for (const f of $('own-form').querySelectorAll('[aria-invalid]')) wrong(f);
     if (!index) { $('own-problem').textContent = 'The list of towns could not be loaded. Check the connection and press Save trip again.'; $('own-problem').hidden = false; return; }
     from.settle(); for (const s of stops) s.box.settle();
     const field = at => at === 'from' ? from.input : at === 'start' || at === 'end' ? $('own-' + at) : ((s, on) => on ? s.on : s.box.input)(stops[Math.min(stops.length - 1, +at.split('-')[1])], at.startsWith('on'));
-    const r = checkTrip({ id: editing?.id, edited: Date.now(), from: from.place, start: $('own-start').value, end: $('own-end').value, stops: stops.map((s, k) => s.box.place && { ...s.box.place, by: s.by.value, ...(k ? { on: s.on.value } : {}) }) });
+    const r = checkTrip({ id: editing?.id, edited: Date.now(), from: from.place, start: $('own-start').value, end: $('own-end').value, stops: stops.map((s, k) => s.box.place && { ...s.box.place, by: s.by.value, ...(k ? { on: s.on.value } : {}) }), note: $('own-note').value, links: links.map(l => ({ url: l.url.value, name: l.name.value })) });
     if (r.error) { const f = field(r.at); wrong(f, f.value.trim() && r.at.startsWith('stop') && /^Choose a place/.test(r.error) ? 'Pick this place from the list as you type. Not there? Add its coordinates after the name.' : f.value.trim() && r.at === 'from' ? 'Pick this town from the list as you type.' : r.error); f.focus(); return; }
+    const odd = links.find(l => (l.url.value.trim() || l.name.value.trim()) && !cleanLink({ url: l.url.value }));
+    if (odd) { wrong(odd.url, odd.url.value.trim() ? 'This is not a web address that can be opened. Copy it from the browser, starting with https://.' : 'Add the address of this link, or remove it.'); odd.url.focus(); return; }
     let full = false, other = null; const was = editing;
     const done = change(list => { other = clash(r.trip, list); if (other) return null; const rest = list.filter(t => t.id !== r.trip.id); full = rest.length >= LIMITS.trips; return full ? null : [...rest, r.trip]; }, r.trip);
     if (!done) { if (full) { $('own-problem').textContent = `This page keeps up to ${LIMITS.trips} trips.`; $('own-problem').hidden = false; } else { wrong($('own-start'), `These days overlap your trip to ${nameOf(other)} (${dates(other)}). Change the dates, or add the place to that trip.`); $('own-start').focus(); } return; }

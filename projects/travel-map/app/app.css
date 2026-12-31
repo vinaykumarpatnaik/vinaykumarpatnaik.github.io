@@ -100,6 +100,15 @@ input[type="date"] { display: block; width: 100%; margin-top: var(--s1); padding
 .own-row .when { font: var(--small); color: var(--ink-soft); }
 .own-words .name { display: block; font: var(--item-title); }
 .own-words span { color: var(--ink-soft); }
+.own-note { margin-top: var(--s2); max-width: 60ch; color: var(--ink-body); white-space: pre-line; overflow-wrap: anywhere; }
+.own-note.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.own .own-links { display: flex; flex-wrap: wrap; column-gap: var(--s4); margin: 0; padding: 0; list-style: none; }
+.own-links a { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: var(--s1); min-height: 44px; font-weight: 600; color: var(--blue-text); overflow-wrap: anywhere; }
+.own-links a span { font: var(--small); }
+.own-row:has(.own-note, .own-links) { align-items: start; }
+.own-row:has(.own-note, .own-links) .when { padding-top: 2px; }
+.own-row:has(.own-note, .own-links) .own-acts { margin-top: -8px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .own-acts { display: flex; gap: var(--s3); }
 .own .own-acts .more { text-align: right; }
 .own .more { min-width: 44px; min-height: 44px; padding: 0; text-align: left; }
@@ -113,6 +122,10 @@ input[type="date"] { display: block; width: 100%; margin-top: var(--s1); padding
 .own-grid, .stop { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s3); align-items: start; }
 .stop { position: relative; padding: var(--s3) 0; border-top: 1px solid var(--hairline); }
 #own-stops { margin-top: var(--s3); }
+.own-extra { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--hairline); }
+.stop.link { grid-template-columns: 2fr 1fr; }
+#own-links { margin-top: var(--s3); }
+.field textarea { display: block; width: 100%; min-height: 96px; margin: 0; padding: 12px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--canvas); color: var(--ink); font: inherit; font-size: 1rem; resize: vertical; }
 .own .drop-stop { position: absolute; top: 4px; right: 0; text-align: right; font: var(--small); font-weight: 600; }
 .field { position: relative; min-width: 0; }
 .field label { display: block; margin-bottom: var(--s1); font: var(--small); color: var(--ink-soft); }
@@ -174,6 +187,7 @@ footer { margin-top: var(--s6); font: var(--small); color: var(--ink-soft); }
   .own-words .name { font-size: 1.125rem; }
   .own-form { margin-inline: calc(-1 * var(--s2)); padding: var(--s4) var(--s3); }
   .own-grid, .stop { grid-template-columns: 1fr 1fr; }
+  .stop.link { grid-template-columns: 1fr; }
   .own-grid .combo, .stop .place { grid-column: 1 / -1; }
   .year { padding: var(--s5) var(--s4); margin: var(--s6) calc(-1 * var(--s2)) 0; }
   .year-top { flex-direction: column; align-items: flex-start; }

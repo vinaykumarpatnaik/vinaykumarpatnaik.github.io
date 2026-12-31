@@ -3,7 +3,7 @@
 import { distanceKm } from './geo.js';
 
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
-export const LIMITS = { trips: 500, stops: 12, days: 366, name: 60, bytes: 2 * 1024 * 1024 };
+export const LIMITS = { trips: 500, stops: 12, days: 366, name: 60, note: 1000, links: 5, url: 2000, bytes: 16 * 1024 * 1024 };
 export const WAYS = ['air', 'road', 'rail', 'foot'];     // same order as MODES in build.js
 export const FIRST_DAY = '1950-01-01', LAST_DAY = '2100-12-31';
 const KMH = [750, 75, 110, 12];
@@ -18,6 +18,18 @@ export function dayNo(s) {
 const obj = v => v !== null && typeof v === 'object' && !Array.isArray(v) ? v : null;
 // Control characters and the marks that flip text direction could make a name pretend to be something else.
 const tidy = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LIMITS.name).trim() : '';
+/** A note keeps its line breaks, and loses what tidy takes out of a name. */
+export const cleanNote = v => typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, LIMITS.note).replace(/[\ud800-\udbff]$/, '').trim() : '';
+/** A web address and an optional name for it, or null. Only http and https: anything else, such as javascript:, could run or open something here. */
+export function cleanLink(v) {
+  const o = obj(v), typed = typeof o?.url === 'string' ? o.url.trim() : ''; if (!typed || typed.length > LIMITS.url || /[\s\u0000-\u001f]/.test(typed)) return null;
+  const full = /^https?:\/\//i.test(typed) ? typed : /^[^/:?#@]+\.[^/:?#@]+(:\d+)?([/?#]|$)/.test(typed) ? 'https://' + typed : null; if (!full) return null;
+  let u; try { u = new URL(full); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password || !u.hostname.includes('.') || u.href.length > LIMITS.url) return null;
+  const name = tidy(o.name); return name ? { url: u.href, name } : { url: u.href };
+}
+/** The site a link really goes to, shown beside its name so that a name cannot hide it. */
+export const siteOf = link => new URL(link.url).hostname.replace(/^www\./, '');
 const round = n => Math.round(n * 1e4) / 1e4;
 export function cleanPlace(v) {
   const p = obj(v), name = tidy(p?.name); if (!p || !name) return null;
@@ -52,8 +64,10 @@ export function checkTrip(raw) {
     stops.push(p);
   }
   if (stops.length > 1 && same(stops[stops.length - 1], from)) return no('stop-' + (stops.length - 1), `The trip ends back in ${from.name} by itself, so leave out this last place.`);
+  // A link that is no good is left out. It never costs the person the trip.
+  const note = cleanNote(o.note), links = (Array.isArray(o.links) ? o.links.slice(0, LIMITS.links) : []).map(cleanLink).filter(Boolean);
   return { trip: { id: typeof o.id === 'string' && /^[\w-]{1,40}$/.test(o.id) ? o.id : crypto.randomUUID(), from, start: o.start, end: o.end, stops,
-    edited: Number.isFinite(o.edited) && o.edited > 0 && o.edited < Date.now() + DAY ? Math.round(o.edited) : 0 } };
+    edited: Number.isFinite(o.edited) && o.edited > 0 && o.edited < Date.now() + DAY ? Math.round(o.edited) : 0, ...(note && { note }), ...(links.length && { links }) } };
 }
 /** The trip whose dates clash with this one. Coming home and leaving again on one day is fine, unless either was a day trip. */
 export function clash(trip, list) {

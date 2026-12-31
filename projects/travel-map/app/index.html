@@ -103,6 +103,17 @@
       </li></template>
       <button class="more" id="own-more" type="button">Add another place</button>
       <p class="fine">Place not in the list? Type a name and its coordinates, like Old Faithful 44.4605, -110.8281. Google Maps shows them when you right-click a spot, or press and hold on a phone.</p>
+      <div class="own-extra">
+        <div class="field"><label for="own-note">Note (optional)</label><textarea id="own-note" rows="3" maxlength="1000" placeholder="Where you stayed, what to remember"></textarea></div>
+        <ol id="own-links" hidden></ol>
+        <template id="own-link"><li class="stop link">
+          <div class="field url"><label>Link</label><input type="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://"></div>
+          <div class="field called"><label>What it is (optional)</label><input type="text" autocomplete="off" maxlength="60" placeholder="Hotel booking"></div>
+          <button class="more drop-stop" type="button">Remove</button>
+        </li></template>
+        <button class="more" id="own-link-more" type="button">Add a link</button>
+        <p class="fine">Notes and links stay in this open page and are gone when you reload. They are never in a picture or video.</p>
+      </div>
       <p class="wrong" id="own-problem" role="alert" hidden></p>
       <div class="own-end"><button class="pill filled" type="submit">Draw this trip</button><button class="more" id="own-cancel" type="button">Cancel</button><button class="more" id="own-remove" type="button" hidden>Remove trip</button></div>
     </form>
