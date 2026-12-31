@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Results on the last 12 months, Personal finance dashboard — Vinay Kumar Patnaik</title>
-<meta name="description" content="A personal finance dashboard over 24 months of generated transactions: rule-based categorising, period KPIs, budgets, a recurring-charge finder, net worth and a savings planner. Runs in the browser on seeded sample data.">
+<meta name="description" content="A personal finance dashboard over 24 months of generated transactions: rule-based categorizing, period KPIs, budgets, a recurring-charge finder, net worth and a savings planner. Runs in the browser on seeded sample data.">
 <link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://vinaykumarpatnaik.com/projects/personal-finance/">
 <link rel="icon" href="/images/avatar.png">
@@ -204,7 +204,7 @@
 <section id="how" class="wrap" aria-labelledby="how-h">
   <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/personal-finance/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>A seeded generator writes 24 months of transactions for a salaried person in an invented US city: two paychecks a month with a raise halfway through, a yearly bonus, rent, groceries, dining, transport, subscriptions, travel and some odd one-offs. Each one only has a raw description like a bank export, for example <code>POS PURCHASE GREENLEAF MARKET #0457</code>.</p>
-  <p>I clean each description, then run it through a short list of keyword rules. The first rule that matches sets the category. Anything no rule matches stays uncategorised, and the page counts how many that is instead of guessing.</p>
+  <p>I clean each description, then run it through a short list of keyword rules. The first rule that matches sets the category. Anything no rule matches stays uncategorized, and the page counts how many that is instead of guessing.</p>
   <p>The recurring-charge detector groups charges by cleaned merchant name and keeps a group when the gaps between charges sit near a month and most amounts are close to the typical one. Below is the real function, printed from the running page.</p>
   <pre><code id="code"></code></pre>
 </section>

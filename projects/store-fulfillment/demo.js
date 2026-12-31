@@ -25,9 +25,9 @@ function weighted(rng, weights) {
 const STORE_NAMES = ["Harbor Street", "Northgate", "Maple Square", "Riverside", "Old Mill",
   "Cedar Park", "Union Row", "Lakeview", "Foundry Lane", "Elm Crossing"];
 const SKUS = ["Legging, black, S", "Legging, black, M", "Legging, black, L", "Legging, navy, M", "Legging, olive, M",
-  "Tank, white, S", "Tank, white, M", "Tank, black, M", "Tee, grey, M", "Tee, grey, L", "Tee, white, M",
+  "Tank, white, S", "Tank, white, M", "Tank, black, M", "Tee, gray, M", "Tee, gray, L", "Tee, white, M",
   "Hoodie, charcoal, M", "Hoodie, charcoal, L", "Hoodie, sand, M", "Jogger, black, M", "Jogger, black, L",
-  "Jogger, grey, M", "Short, navy, M", "Short, black, L", "Sports bra, black, S", "Sports bra, black, M",
+  "Jogger, gray, M", "Short, navy, M", "Short, black, L", "Sports bra, black, S", "Sports bra, black, M",
   "Sock, white, 3-pack", "Cap, black, one size", "Yoga mat, charcoal", "Tote bag, natural"];
 const ORDER_COUNT = 400;
 const REQUESTS = { pickup: "Pickup at a store", sameday: "Same-day delivery", standard: "Standard delivery" };

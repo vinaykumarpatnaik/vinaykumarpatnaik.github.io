@@ -427,7 +427,7 @@ function showDevices({ devices, signedIn }) {
   }));
   $('device-note').textContent = signedIn
     ? 'Your place is tied to your sign-in. A device link is useless to anyone else.'
-    : 'This site has no sign-in. A device you do not recognise can read what you write, and may belong to the person who sent you the link.';
+    : 'This site has no sign-in. A device you do not recognize can read what you write, and may belong to the person who sent you the link.';
   $('device-alert').hidden = !hasStranger({ devices, signedIn });
 }
 function hasStranger({ devices, signedIn }) {

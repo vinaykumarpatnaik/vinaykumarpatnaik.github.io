@@ -60,7 +60,7 @@ export function ownTrips({ changed, show, calm }) {
       const li = make('li', 'own-row'), by = t.stops[0].by, see = make('button', 'more', 'See it'), edit = make('button', 'more', 'Edit'), name = nameOf(t); see.type = edit.type = 'button';
       see.setAttribute('aria-label', `See ${name} on the map`); edit.setAttribute('aria-label', `Edit ${name}`);
       see.addEventListener('click', () => show(t)); edit.addEventListener('click', () => openForm(t));
-      const words = make('div', 'own-words'); words.append(make('strong', 'name', name), make('span', '', `From ${t.from.name}${by ? ', ' + BY[by] : ''}.${replaced.has(t.id) ? ' Counts instead of your Timeline file on these days.' : ''}`));
+      const words = make('div', 'own-words'); words.append(make('strong', 'name', name), make('span', '', `From ${t.from.name}${by ? ', ' + BY[by] : ''}.${replaced.has(t.id) ? ' Counts instead of the made-up year on these days.' : ''}`));
       if (t.note) words.append(...noteOf(t.note)); if (t.links) words.append(linksOf(t.links));
       const acts = make('div', 'own-acts'); acts.append(see, edit); li.append(make('span', 'when', dates(t)), words, acts); return li;
     }));
@@ -127,7 +127,7 @@ export function ownTrips({ changed, show, calm }) {
   $('own-cancel').addEventListener('click', () => { shutForm(); $('own-add').focus(); });
   $('own-form').addEventListener('submit', async e => {
     e.preventDefault(); await loadIndex(); $('own-problem').hidden = true; for (const f of $('own-form').querySelectorAll('[aria-invalid]')) wrong(f);
-    if (!index) { $('own-problem').textContent = 'The list of towns could not be loaded. Check the connection and press Save trip again.'; $('own-problem').hidden = false; return; }
+    if (!index) { $('own-problem').textContent = 'The list of towns could not be loaded. Check the connection and press Draw this trip again.'; $('own-problem').hidden = false; return; }
     from.settle(); for (const s of stops) s.box.settle();
     const field = at => at === 'from' ? from.input : at === 'start' || at === 'end' ? $('own-' + at) : ((s, on) => on ? s.on : s.box.input)(stops[Math.min(stops.length - 1, +at.split('-')[1])], at.startsWith('on'));
     const r = checkTrip({ id: editing?.id, edited: Date.now(), from: from.place, start: $('own-start').value, end: $('own-end').value, stops: stops.map((s, k) => s.box.place && { ...s.box.place, by: s.by.value, ...(k ? { on: s.on.value } : {}) }), note: $('own-note').value, links: links.map(l => ({ url: l.url.value, name: l.name.value })) });

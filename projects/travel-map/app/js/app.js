@@ -114,7 +114,7 @@ function fill() {
   $('lede').textContent = [plural(s.trips, 'trip'), plural(s.awayDays, 'day') + ' away', s.countries.length ? plural(s.countries.length, 'country', 'countries') : ''].filter(Boolean).join(', ') + '.';
   buttons();
   $('radius-row').hidden = !$('hide').checked; $('radius-out').textContent = `${$('radius').value} ${unit}`;
-  $('legend').textContent = 'Thin line: flight. Thick line: road, rail, boat or foot.' + (scene.year.zones.length ? ' The grey spot is the hidden home area.' : '');
+  $('legend').textContent = 'Thin line: flight. Thick line: road, rail, boat or foot.' + (scene.year.zones.length ? ' The gray spot is the hidden home area.' : '');
   canvas.setAttribute('aria-label', `Map of ${plural(s.trips, 'trip')} covering about ${dist(s.km, unit)}. The trips are listed below.`);
 
   $('trips').replaceChildren(...trips.map((t, k) => {

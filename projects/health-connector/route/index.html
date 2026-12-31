@@ -89,14 +89,14 @@
     <div class="metric"><div class="v">0.03 s</div><div class="l">From a phone message to all three windows, median of 9</div></div>
     <div class="metric"><div class="v">0.3 s</div><div class="l">From an edit in one window to the other two, median of 20</div></div>
     <div class="metric"><div class="v">9</div><div class="l">Kinds of number the server takes, from steps to resting heart rate</div></div>
-    <div class="metric"><div class="v">136</div><div class="l">Automated tests on the whole dashboard, all passing</div></div>
+    <div class="metric"><div class="v">164</div><div class="l">Automated tests on the whole dashboard, all passing</div></div>
   </div>
 </section>
 
 <section id="how" class="wrap" aria-labelledby="how-h">
   <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/health-connector/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>I did not want one secret that opens everything. The token gets a message to the door and nothing more. The key leads to one person’s database, and it can only put numbers in. Someone who finds a lost key cannot read a single entry with it, and its owner can replace or remove it from any device.</p>
-  <p>The key is shown once, when it is made. The database keeps only a hash, which is enough to recognise the key and not enough to rebuild it. A key also rests by itself when its owner has not signed in for a while, and works again once they do.</p>
+  <p>The key is shown once, when it is made. The database keeps only a hash, which is enough to recognize the key and not enough to rebuild it. A key also rests by itself when its owner has not signed in for a while, and works again once they do.</p>
   <p>The phone may update a number it sent earlier, so today’s steps grow through the day. A number a person changed stays theirs. This is that rule, as the example above runs it:</p>
   <pre><code>function take(day, sent) {
   for (const [name, value] of Object.entries(sent)) {

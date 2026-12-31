@@ -125,7 +125,7 @@ function categorise(raw){
   const padded = " " + cleanDescription(raw) + " ";
   for (const [category, words] of RULES)
     if (words.some(w => padded.includes(" " + w + " "))) return category;
-  return "Uncategorised";
+  return "Uncategorized";
 }
 
 /* ---------- recurring-charge detector ---------- */
@@ -161,7 +161,7 @@ function detectRecurring(transactions, endDay){
 
 /* ---------- state ---------- */
 const DEFAULT_SEED = 42;
-const BUDGET_DEFAULTS = {Rent: 2300, Groceries: 600, Dining: 420, Transport: 250, Subscriptions: 110, Utilities: 220, Shopping: 320, Travel: 200, Health: 60, Other: 150, Uncategorised: 120};
+const BUDGET_DEFAULTS = {Rent: 2300, Groceries: 600, Dining: 420, Transport: 250, Subscriptions: 110, Utilities: 220, Shopping: 320, Travel: 200, Health: 60, Other: 150, Uncategorized: 120};
 const budgets = {...BUDGET_DEFAULTS};
 let D = null; // computed dataset
 
@@ -178,7 +178,7 @@ function build(seed){
   months.forEach((mo, i) => { mo.saved = mo.income - mo.spend; mo.rate = mo.income ? mo.saved / mo.income : 0; nw = nw * (1 + g.returns[i]) + mo.saved; mo.netWorth = nw; });
   const endDay = Math.round((Date.UTC(2026, 10, 0) - START) / 864e5);
   const recurring = detectRecurring(g.tx, endDay);
-  const auto = g.tx.filter(t => t.category !== "Uncategorised").length;
+  const auto = g.tx.filter(t => t.category !== "Uncategorized").length;
   return {seed, tx: g.tx, months, recurring, auto, total: g.tx.length, startBalance: g.startBalance};
 }
 
@@ -447,7 +447,7 @@ function renderMetrics(subInfo){
     [pct(s.rate), "Savings rate, income minus spending over income"],
     [money(s.avg), "Average monthly spend"],
     [String(subInfo.subs.length), `Active subscriptions found by the detector, ${money2(subInfo.annual)} a year`],
-    [pct(D.auto / D.total), `Of ${D.total.toLocaleString("en-US")} transactions categorised by the rules`]
+    [pct(D.auto / D.total), `Of ${D.total.toLocaleString("en-US")} transactions categorized by the rules`]
   ];
   const box = $("metrics"); box.textContent = "";
   tiles.forEach(([v, l]) => { const m = h("div", "metric"); m.appendChild(h("p", "v", v)); m.appendChild(h("p", "l", l)); box.appendChild(m); });
@@ -473,7 +473,7 @@ function run(){
   updatePlanner();
   const met = renderMetrics(subInfo);
   const unc = D.total - D.auto;
-  $("status").textContent = `Seed ${seed}: generated ${D.total.toLocaleString("en-US")} transactions from ${MI[0].long} to ${MI[MONTHS - 1].long}. The rules categorised ${D.auto.toLocaleString("en-US")} (${pct(D.auto / D.total)}) and left ${unc} uncategorised. Done in ${Math.max(1, Math.round(performance.now() - t0))} ms.`;
+  $("status").textContent = `Seed ${seed}: generated ${D.total.toLocaleString("en-US")} transactions from ${MI[0].long} to ${MI[MONTHS - 1].long}. The rules categorized ${D.auto.toLocaleString("en-US")} (${pct(D.auto / D.total)}) and left ${unc} uncategorized. Done in ${Math.max(1, Math.round(performance.now() - t0))} ms.`;
   window.__results = {seed, transactions: D.total, autoShare: D.auto / D.total, uncategorised: unc, savingsRate12: met.rate, avgSpend12: met.avg, subscriptions: subInfo.subs.length, subscriptionsAnnual: subInfo.annual, recurring: D.recurring.length, netWorth: D.months[MONTHS - 1].netWorth};
 }
 $("run").addEventListener("click", run);
