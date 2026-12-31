@@ -1,7 +1,7 @@
-import { activeIn, addMonths, billStatus, dateIn, daysInMonth, endItem, formatDate, formatMoney, formatMonth, isDate, monthOf, monthSummary, setPlan, parseMoney, savedTotal, todayKey } from './core.js';
+import { activeIn, addMonths, billStatus, dateIn, daysInMonth, endItem, formatDate, formatMoney, formatMonth, isDate, monthOf, monthSummary, monthsToSave, setPlan, spendingBy, parseMoney, savedTotal, todayKey } from './core.js';
 import * as store from './store.js';
 import { cleanText } from './schema.js';
-import { h, ui, icons, button, field, tile, feature, statement, act, refresh, toast, focusSoon, $ } from './ui.js';
+import { h, ui, icons, button, field, tile, feature, statement, act, refresh, toast, focusSoon, eased, $ } from './ui.js';
 
 const cash = v => formatMoney(v, store.get().currency);
 const plain = v => (v / 100).toFixed(v % 100 ? 2 : 0);
@@ -48,7 +48,7 @@ export function moneyView() {
         ledger(m)),
       monthStrip(s, ym, today, name)),
     h('div.columns', null,
-      h('div.column', null, itemsBlock('bills', s, ym, today, name), itemsBlock('income', s, ym, today, name)),
+      h('div.column', null, itemsBlock('bills', s, ym, today, name), itemsBlock('income', s, ym, today, name), whereItWent(s, ym, name)),
       h('div.column', null, tile('Spending', null, spendForm(date), spendList(s, ym)), savingsBlock(s, ym, today))),
   ];
 }
@@ -133,6 +133,28 @@ function spendList(s, ym) {
   list.length > shown.length && button(`Show all ${list.length}`, () => { ui.allSpend = ym; refresh(); }, 'link', { id: 'spend-all' })];
 }
 
+// What this month's spending was for. Tapping a line shows its share of the month.
+function whereItWent(s, ym, name) {
+  const all = spendingBy(s, ym), total = all.reduce((a, x) => a + x.amount, 0);
+  if (all.length < 2) return null;
+  const top = all.slice(0, 5), rest = all.slice(5);
+  if (rest.length) top.push({ name: `${rest.length} more`, amount: rest.reduce((a, x) => a + x.amount, 0), times: rest.reduce((a, x) => a + x.times, 0) });
+  return tile(`Where ${name} went`, null, h('ul.went', null, top.map(x => h('li', { 'data-tip': `${x.name}\n${x.times} ${x.times === 1 ? 'time' : 'times'}, ${Math.round(x.amount / total * 100)}% of the month`, tabindex: 0 }, h('span.name', null, x.name), h('span.amount', null, cash(x.amount)), eased(h('span.meter', { 'aria-hidden': 'true' }), `went-${ym}-${x.name}`, { '--p': x.amount / top[0].amount })))));
+}
+
+// Slide to see how much sooner a little more each month gets you there. Nothing changes until it is chosen.
+function saveMore(s, need, now, putIn) {
+  const g = s.money.savings, base = g.monthly, step = Math.max(500, Math.round(base / 10 / 500) * 500), months = monthsToSave(need, base);
+  if (!base || need <= 0 || months < 2 || months > 600) return null;
+  const words = h('p.note', { id: 'more-words', 'aria-live': 'polite' }), use = button('Use this plan', () => { const v = base + Number($('more').value) * step; act(() => store.change(n => setPlan(n.money.savings, v, now)), `Planning ${cash(v)} a month.`, { undo: true }); }, 'tinted', { id: 'more-use' });
+  const show = n => {
+    const m = monthsToSave(need, base + n * step), sooner = months - m; use.disabled = !n;
+    words.textContent = !n ? 'Slide to see what a little more would do.' : `${cash(n * step)} more a month gets you there in ${formatMonth(addMonths(now, m - 1 + putIn))}${sooner ? `, ${sooner} ${sooner === 1 ? 'month' : 'months'} sooner` : ''}.`;
+  };
+  show(0);
+  return h('div.more-box', null, h('label', { for: 'more' }, 'Save a bit more'), h('input', { id: 'more', type: 'range', min: 0, max: 10, step: 1, value: '0', 'aria-describedby': 'more-words', vars: { '--p': '0' }, oninput: e => { e.target.style.setProperty('--p', String(e.target.value / 10)); show(Number(e.target.value)); } }), words, use);
+}
+
 function savingsBlock(s, ym, today) {
   const g = s.money.savings, saved = savedTotal(s);
   if (ui.edit === 'savings') return tile('Savings', null, h('form.line-form', { id: 'savings-form', novalidate: true, onsubmit: e => {
@@ -153,6 +175,7 @@ function savingsBlock(s, ym, today) {
     g.target > 0 && h('span.meter.wide', { role: 'img', 'aria-label': `${Math.floor(share * 100)} percent saved`, vars: { '--p': String(share) } }),
     h('p.note', null, g.target && need <= 0 ? 'Goal reached.' : months > 600 ? `Planning ${cash(g.monthly)} a month.` : months ? `At ${cash(g.monthly)} a month you get there in ${formatMonth(addMonths(now, months - 1 + putIn))}.` : `Planning ${cash(g.monthly)} a month.`,
       inMonth > g.monthly && ` You put in ${cash(inMonth)} this month, more than planned. Raise the plan so safe to spend counts it.`),
+    saveMore(s, need, now, putIn),
     h('form.line-form', { id: 'deposit-form', novalidate: true, onsubmit: e => {
       e.preventDefault();
       const amount = readAmount('deposit-amount'); if (amount === null) return;

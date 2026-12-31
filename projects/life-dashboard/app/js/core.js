@@ -1,7 +1,8 @@
 // Pure rules: dates, streaks, score and money. No browser APIs, so Node can test it.
 import { now } from './clock.js';
 
-export const VERSION = 3;
+export const VERSION = 5;
+export const MOOD = ['Rough', 'Low', 'Okay', 'Good', 'Great'], ENERGY = ['Empty', 'Low', 'Steady', 'Good', 'Full'];
 export const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export const AREAS = [
   ['home', 'Home'], ['body', 'Body'], ['mind', 'Mind'], ['money', 'Money'],
@@ -56,21 +57,22 @@ export function streak(state, habit, today) {
 }
 
 /* ---------- days and score ---------- */
-export const newDay = (state, key) => ({ tasks: [], due: dueHabits(state, key), done: [], water: 0, sleep: 0, move: 0, goal: { ...state.daily } });
-export const isBlankDay = d => !d.tasks.length && !d.done.length && !d.water && !d.sleep && !d.move;
+/** Numbers kept beside the score: they are shown and charted, and never earn points. [name, unit, smallest, largest, whole numbers only] */
+export const FIGURES = { steps: ['Steps', '', 1, 200000, true], weight: ['Weight', 'lb', 40, 1000, false], fat: ['Body fat', '%', 2, 80, false], protein: ['Protein', 'g', 1, 1000, true], kcal: ['Calories', 'kcal', 1, 20000, true], rhr: ['Resting heart', 'bpm', 25, 220, true] };
+export const newDay = (state, key) => ({ tasks: [], due: dueHabits(state, key), done: [], water: 0, sleep: 0, move: 0, mood: 0, energy: 0, line: '', body: {}, brought: false, goal: { ...state.daily } });
+export const isBlankDay = d => !d.tasks.length && !d.done.length && !d.water && !d.sleep && !d.move && !d.mood && !d.energy && !d.line && !Object.keys(d.body).length;
 
 // Each part earns weight x progress. With no habits due, their points leave the total
-// and the rest is scaled back up to 100.
+// and the rest is scaled back up to 100. A day brought in from elsewhere counts only what was
+// measured: nobody could have written tasks here before the dashboard existed.
 export function scoreDay(day) {
   const ratio = (v, goal) => Math.min(1, Math.max(0, v / goal));
   const ticked = day.due.filter(id => day.done.includes(id)).length;
   const tasksDone = day.tasks.filter(t => t.done).length;
   const raw = {
-    tasks: day.tasks.length ? tasksDone / day.tasks.length : 0,
+    tasks: day.tasks.length ? tasksDone / day.tasks.length : day.brought ? null : 0,
     habits: day.due.length ? ticked / day.due.length : null,
-    water: ratio(day.water, day.goal.water),
-    sleep: ratio(day.sleep, day.goal.sleep),
-    move: ratio(day.move, day.goal.move),
+    ...Object.fromEntries(['water', 'sleep', 'move'].map(k => [k, day.brought && !day[k] ? null : ratio(day[k], day.goal[k])])),
   };
   const possible = PARTS.reduce((s, k) => s + (raw[k] === null ? 0 : WEIGHTS[k]), 0);
   const parts = {};
@@ -81,7 +83,7 @@ export function scoreDay(day) {
     parts[k] = { progress: raw[k], points, max };
     total += points;
   }
-  return { total: Math.round(total + 1e-9), parts };
+  return { total: Math.round(total + 1e-9), parts, counted: possible > 0 };
 }
 export const scoreOf = (state, key) => state.days[key] ? scoreDay(state.days[key]).total : null;
 export const level = pct => Math.min(5, Math.floor(pct / 20) + 1); // 1..5
@@ -173,6 +175,23 @@ export function yearRange(state, today) {
   return { first: used.reduce((a, b) => Math.min(a, b), here), last: used.reduce((a, b) => Math.max(a, b), here + 1) };
 }
 export const goalsIn = (state, y) => state.goals.filter(g => g.year === y);
+/** How far a goal is, 0 to 1. A number to reach comes first, then its steps. Neither: it is done or it is not. */
+export function goalProgress(g) {
+  if (g.done) return 1;
+  if (g.count) return Math.min(1, g.count.now / g.count.target);
+  return g.steps.length ? g.steps.filter(x => x.done).length / g.steps.length : 0;
+}
+export const goalsProgress = list => list.length ? list.reduce((a, g) => a + goalProgress(g), 0) / list.length : 0;
+/** The share of a year that has gone, counting today as gone. */
+export const yearGone = (y, today) => Math.min(1, Math.max(0, (dayDiff(yearStart(y), today) + 1) / daysInYear(y)));
+/** Months until a savings target at a monthly amount; null when it is never reached. */
+export const monthsToSave = (need, monthly) => need <= 0 ? 0 : monthly > 0 ? Math.ceil(need / monthly) : null;
+/** Spending in one month, grouped by what it was for, largest first. */
+export function spendingBy(state, ym) {
+  const by = new Map();
+  for (const x of state.money.spending) if (monthOf(x.date) === ym) { const k = x.name.toLowerCase(), o = by.get(k) ?? { name: x.name, amount: 0, times: 0 }; o.amount += x.amount; o.times++; by.set(k, o); }
+  return [...by.values()].sort((a, b) => b.amount - a.amount);
+}
 
 /* ---------- life wheel ---------- */
 export function wheelStats(ratings) {
@@ -187,9 +206,9 @@ export function wheelStats(ratings) {
 }
 
 export const emptyState = () => ({
-  v: VERSION, ready: false, currency: 'USD',
+  v: VERSION, ready: false, name: '', currency: 'USD',
   daily: { water: 8, sleep: 8, move: 30 },
-  habits: [], goals: [], days: {},
+  habits: [], goals: [], later: [], days: {},
   money: { income: [], bills: [], spending: [], savings: { name: '', target: 0, monthly: 0, was: {}, entries: [] } },
   wheel: {},
 });

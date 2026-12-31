@@ -7,7 +7,9 @@ import * as storage from './storage.js';
 
 // Storage keys. All but the first two belong to one account each, so two people on one browser never touch each other's.
 const LAST = '-account', DEVICE = '-device', epochKey = () => '-epoch:' + account, movingKey = () => '-moving:' + account, rescueKey = id => `-rescue:${account}:${id}`;
-const baseKey = () => '-base:' + account, queueKey = id => `-queue:${account}:${id}`, heldKey = id => `-held:${account}:${id}`;
+// Changes made by an earlier version wait under an older name. They are read and sent, but nothing new is written there,
+// because a tab still open on that version would set aside the kinds of change it does not know.
+const baseKey = () => '-base:' + account, queueKey = id => `-queue5:${account}:${id}`, olderQueues = id => [`-queue:${account}:${id}`, `-queue4:${account}:${id}`], heldKey = id => `-held:${account}:${id}`;
 
 let account = null, base = new Map(), epoch = null, rev = 0, queue = [], held = [], items = new Map(), state = emptyState(), blocked = false;
 const listeners = new Set(), waiting = new Set();
@@ -44,7 +46,7 @@ function readQueue() {
   // What could not be written is newer than what could, so it wins.
   const unsaved = new Set(memory.map(c => c.id));
   queue = [];
-  for (const c of [...load(queueKey('')).filter(c => !unsaved.has(c.id)), ...memory]) { try { queue.push(checkChange(c)); } catch { if (c?.id) hold([c], false); } }
+  for (const c of [...[...olderQueues('').flatMap(load), ...load(queueKey(''))].filter(c => !unsaved.has(c.id)), ...memory]) { try { queue.push(checkChange(c)); } catch { if (c?.id) hold([c], false); } }
   queue.sort((a, b) => a.id < b.id ? -1 : 1);
   // Read after the loop, which may have set something aside.
   const aside = load(heldKey('')), known = new Set(aside.map(c => c.id));
@@ -149,8 +151,20 @@ export const changeDay = (key, fn) => change(s => {
     for (const f of ['water', 'sleep', 'move']) rec.goal[f] = before['goal/' + f] ?? rec.goal[f];
     rec.due = s.habits.map(x => x.id).filter(id => before['due/' + id]);
   }
-  fn(rec);
+  fn(rec, s);
   if (isBlankDay(rec)) delete s.days[key]; else s.days[key] = rec;
+});
+/** Adds days measured elsewhere to the account that is open. It fills what is empty and never replaces what is there. */
+export const bring = ({ name, days }) => change(s => {
+  s.name ||= name;
+  const today = todayKey();
+  for (const [key, d] of Object.entries(days)) {
+    if (key > today) continue;
+    const had = s.days[key], rec = had ?? { ...newDay(s, key), brought: key < today };
+    for (const f of ['water', 'sleep', 'move']) if (!rec[f] && d[f]) rec[f] = d[f];
+    rec.body = { ...d.body, ...rec.body };
+    if (had || !isBlankDay(rec)) s.days[key] = rec;
+  }
 });
 // After habits or daily goals change, today follows; earlier days keep the rules they were scored with.
 export const changePlan = fn => change(s => {
@@ -204,7 +218,7 @@ function letGo(ids) {
   const gone = new Set(ids);
   for (const id of gone) mine.delete(id);
   queue = queue.filter(c => !gone.has(c.id)); memory = memory.filter(c => !gone.has(c.id));
-  for (const id of gone) safely(() => storage.remove(queueKey(id)));
+  for (const id of gone) { safely(() => storage.remove(queueKey(id))); for (const k of olderQueues(id)) safely(() => storage.remove(k)); }
 }
 /** Changes the server will never accept are set aside where they can be seen, not thrown away. */
 export function hold(changes, redraw = true) {
@@ -224,7 +238,7 @@ export function forget() {
 storage.onOtherTab(key => {
   if (!account || (key !== null && !key.includes(account))) return;
   readDevice(); tell();
-  if (key === null || key.startsWith('-queue:')) waiting.forEach(f => f());
+  if (key === null || key.startsWith('-queue')) waiting.forEach(f => f());
 });
 
 /* ---------- this device ---------- */
@@ -276,7 +290,17 @@ export function moveOld() {
     d.tasks = d.tasks.filter(t => !there.some(x => x.text === t.text)).map(t => there.some(x => x.id === t.id) ? { ...t, id: newId() } : t);
   }
   safely(() => storage.write(movingKey(), old.key ?? 'memory'));
-  const error = submit(new Map(), toItems(s), { fill: true, whole: true });
+  // A goal of the same name stays as it is, and gains the steps and the number only the old copy had.
+  const extra = old.state.goals.filter(g => twin.has(g.id));
+  const error = submit(new Map(), toItems(s), { fill: true, whole: true }) ?? (extra.length ? change(n => {
+    for (const g of extra) {
+      const mine = n.goals.find(x => x.id === twin.get(g.id));
+      if (!mine) continue;
+      for (const t of g.steps) if (t.done) for (const x of mine.steps) if (x.text === t.text) x.done = true;
+      mine.steps.push(...g.steps.filter(t => !mine.steps.some(x => x.text === t.text)).map(t => ({ ...t, id: newId() })));
+      mine.count ??= g.count;
+    }
+  }) : null);
   if (error) safely(() => storage.remove(movingKey()));
   return error;
 }

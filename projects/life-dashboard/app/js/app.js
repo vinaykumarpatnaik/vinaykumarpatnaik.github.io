@@ -5,11 +5,12 @@ import { todayView } from './today.js';
 import { moneyView } from './money.js';
 import { wheelView } from './wheel.js';
 import { yearView } from './year.js';
+import { goalsView } from './goals.js';
 import { settingsView } from './settings.js';
 import { moveTile, waitingView, welcomeView } from './welcome.js';
 import * as sync from './sync.js';
 
-const PAGES = [['today', 'Today', todayView], ['money', 'Money', moneyView], ['wheel', 'Wheel', wheelView], ['year', 'Year', yearView], ['settings', 'Settings', settingsView]];
+const PAGES = [['today', 'Today', todayView], ['goals', 'Goals', goalsView], ['money', 'Money', moneyView], ['wheel', 'Wheel', wheelView], ['year', 'Year', yearView], ['settings', 'Settings', settingsView]];
 const HISTORY = null;
 const page = () => sync.enabled && location.hash === '#history' ? HISTORY : PAGES.find(([k]) => k === location.hash.slice(1)) ?? PAGES[0];
 
