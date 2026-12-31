@@ -10,7 +10,7 @@ export async function makePicture(map, scene, unit, sample) {
   const W = 1600, H = 2000, M = 80, c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d'), t = readTheme('light'), s = scene.year.stats, f = t.font, earth = roundEarth(s.km), y0 = yearLabel(s);
   ctx.fillStyle = t.canvas; ctx.fillRect(0, 0, W, H);
-  text(ctx, 'A year, on a map.', M, 178, 104, 800, t.ink, f);
+  text(ctx, sample ? 'A year, on a map.' : y0 ? `My ${y0}, on a map.` : 'My travels, on a map.', M, 178, 104, 800, t.ink, f);
   if (sample) text(ctx, 'Made-up sample', W - M, 172, 34, 600, t.inkSoft, f, 'right');
   const mw = W - 2 * M, mh = 960, m = document.createElement('canvas'); m.width = mw; m.height = mh;
   drawMap(m.getContext('2d'), map, scene, scene.length, mw, mh, { theme: t, px: 2, pad: { l: 90, r: 90, t: 90, b: 90 }, whole: true });
@@ -25,7 +25,7 @@ export async function makePicture(map, scene, unit, sample) {
     let size = 37; do ctx.font = `600 ${--size}px ${f}`; while (size > 24 && ctx.measureText(b).width > mw - 240);
     text(ctx, clip(ctx, b, mw - 240), M + 240, y + 60, size, 600, t.ink, f);
   });
-  text(ctx, 'A made-up year from a demo. Map: Natural Earth.', M, H - 50, 28, 400, t.inkSoft, f);
+  text(ctx, sample ? 'A made-up year from a demo. Map: Natural Earth.' : `Estimated from ${{ file: 'my own Google Maps Timeline', typed: 'trips I entered', both: 'my own Google Maps Timeline and trips I entered' }[s.source]}. Map: Natural Earth.`, M, H - 50, 28, 400, t.inkSoft, f);
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('picture')), 'image/png'));
 }
 

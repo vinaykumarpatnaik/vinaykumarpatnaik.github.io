@@ -180,7 +180,9 @@ function drawLabels(ctx, scene, s, { toX, toY, near, theme, px, w, h, avoid }) {
   taken.push(...dots);
   for (const { p, x, y } of shown) {
     if (!p.text || seen.has(p.text)) continue;
-    const tw = ctx.measureText(p.text).width, g = 9 * px;
+    const tw = ctx.measureText(p.text).width;
+    // The plane or dot is drawn on top, so a label slides aside while it is close.
+    const g = (9 + (s.done ? 0 : 10 * Math.max(0, 1 - Math.hypot(x - toX(s.x), y - toY(s.y)) / (24 * px)))) * px;
     const spots = [[x + g, y], [x - g - tw, y], [x - tw / 2, y - 1.5 * g], [x - tw / 2, y + 1.5 * g]];
     const spot = spots.find(([a, b]) => a > 6 * px && a + tw < w - 6 * px && b > size && b < h - size && !taken.some(r => a < r[2] && a + tw > r[0] && b - size * 0.7 < r[3] && b + size * 0.7 > r[1]));
     if (!spot) continue;

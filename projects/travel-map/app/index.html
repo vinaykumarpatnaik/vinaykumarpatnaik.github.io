@@ -7,14 +7,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Travel map demo</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Demo: an animated map of a made-up year of travel.">
+<meta name="description" content="Demo: an animated map of a made-up year of travel, and of any trip you type in.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="app.css">
-<script type="module" src="js/app.js"></script>
 <link rel="stylesheet" href="demo.css">
 <script src="demo.js"></script>
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
 <nav class="demo-bar" aria-label="Portfolio"><a href="/">Vinay Kumar Patnaik</a><a href="../">About this demo</a></nav>
@@ -32,12 +32,13 @@
   <header class="intro">
     <div>
       <h1 id="title">Watch a year draw itself.</h1>
-      <p class="lede" id="lede">A made-up year: flights, road trips, trains and one ferry.</p>
+      <p class="lede" id="lede">A made-up year: flights, road trips, trains and one ferry. Or add a trip of your own.</p>
     </div>
     <div class="actions" id="open-actions">
       <button class="pill filled" id="sample" type="button">Play the made-up year</button>
+      <button class="pill outlined" id="add" type="button">Add a trip</button>
     </div>
-    <p class="promise"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span><strong>Demo with sample data.</strong> Nobody took these trips. No outside map service, and nothing is saved unless you press save.</span></p>
+    <p class="promise"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span><strong>Demo with sample data.</strong> Nobody took these trips. No outside map service, nothing is sent, and nothing is saved unless you press save.</span></p>
   </header>
 
   <p class="notice" id="notice" role="status" hidden></p>
@@ -81,6 +82,33 @@
     </section>
   </div>
 
+  <section class="own" id="own" aria-labelledby="own-h">
+    <h2 id="own-h">Trips you added.</h2>
+    <p class="own-none" id="own-none">None yet. A trip you add is drawn on a map of its own, apart from the made-up year. It stays in this open page and is gone when you reload.</p>
+    <ol class="rows" id="own-rows" hidden></ol>
+    <p class="own-said" role="status"><span id="own-said"></span> <button class="more" id="own-undo" type="button" hidden>Undo</button></p>
+    <form class="own-form" id="own-form" novalidate hidden aria-labelledby="own-form-h">
+      <h3 id="own-form-h" tabindex="-1">Add a trip</h3>
+      <div class="own-grid">
+        <div class="field combo"><label for="own-from">Left from</label><input id="own-from" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="90" placeholder="Your town"><ul class="options" id="own-from-list" role="listbox" aria-label="Matching towns" hidden></ul></div>
+        <div class="field"><label for="own-start">Day you left</label><input id="own-start" type="date" min="1950-01-01" max="2100-12-31"></div>
+        <div class="field"><label for="own-end">Day you got back</label><input id="own-end" type="date" min="1950-01-01" max="2100-12-31"></div>
+      </div>
+      <ol id="own-stops"></ol>
+      <template id="own-stop"><li class="stop">
+        <div class="field combo place"><label></label><input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="90" placeholder="Town or city"><ul class="options" role="listbox" aria-label="Matching places" hidden></ul></div>
+        <div class="field by"><label>How you got there</label><select><option value="">Work it out</option><option value="air">Flight</option><option value="road">Car or bus</option><option value="rail">Train or boat</option><option value="foot">Foot or bike</option></select></div>
+        <div class="field on"><label>Arrived (optional)</label><input type="date"></div>
+        <button class="more drop-stop" type="button">Remove</button>
+      </li></template>
+      <button class="more" id="own-more" type="button">Add another place</button>
+      <p class="fine">Place not in the list? Type a name and its coordinates, like Old Faithful 44.4605, -110.8281. Google Maps shows them when you right-click a spot, or press and hold on a phone.</p>
+      <p class="wrong" id="own-problem" role="alert" hidden></p>
+      <div class="own-end"><button class="pill filled" type="submit">Draw this trip</button><button class="more" id="own-cancel" type="button">Cancel</button><button class="more" id="own-remove" type="button" hidden>Remove trip</button></div>
+    </form>
+    <div class="own-end own-tools"><button class="pill outlined" id="own-add" type="button">Add a trip</button><button class="more" id="own-clear" type="button" hidden>Remove all</button></div>
+  </section>
+
   <section class="year" id="year" aria-labelledby="year-h" hidden>
     <div class="year-top">
       <div>
@@ -99,13 +127,14 @@
     </div>
   </section>
 
-  <section class="help" aria-labelledby="help-h">
+  <section class="help" id="help" aria-labelledby="help-h">
     <h2 id="help-h">Behind the map.</h2>
     <details>
       <summary>How trips and distance are worked out</summary>
       <p>All figures are estimates. A phone records positions only now and then, and guesses how its owner travelled.</p>
       <p><strong>Distance.</strong> Google's own distance is used for each journey when it is believable. Otherwise the straight lines between your recorded points are added up, which misses bends in the road.</p>
       <p><strong>Trips.</strong> Home is the place where you spent the most hours in the chosen dates. A trip is any time more than 50 miles (80 km) away for at least an hour, until you are back. If you moved house or were away most of the year, narrow the dates.</p>
+      <p><strong>Trips you add.</strong> Distance is a straight line from town to town, there and back, so a drive comes out short. You give the days; the hours in between are filled in.</p>
       <p><strong>Clean-up.</strong> Positions that would need faster-than-airliner travel are ignored, and so is wandering while you were parked at one place. Days follow the local clock where you were. Very old files do not store it, so it is estimated from the map position.</p>
       <p><strong>Hidden home area.</strong> Points inside the circle are replaced by one spot. The circle is deliberately off centre, so its middle is not your front door. Any other place the file labels as home is hidden too.</p>
     </details>

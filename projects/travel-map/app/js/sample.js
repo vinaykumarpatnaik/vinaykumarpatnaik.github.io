@@ -3,7 +3,7 @@ import { distanceKm } from './geo.js';
 const HOME = [39.712, -104.962], WORK = [39.751, -105.0], DEN = [39.856, -104.674];
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
-export function makeSample(year = 2026) {
+export function makeSample(year = new Date().getFullYear()) {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const out = [], pad = n => String(n).padStart(2, '0');
   const iso = (t, off) => { const d = new Date(t + off * MIN), a = Math.abs(off); return d.toISOString().slice(0, 23) + (off < 0 ? '-' : '+') + pad(Math.floor(a / 60)) + ':' + pad(a % 60); };

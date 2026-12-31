@@ -59,7 +59,7 @@ function showGone(why, canForget) {
 $('gone-reload').addEventListener('click', () => location.reload());
 
 const ENTRY = {
-  new: ['One question a day, for two.', 'Answer in private. You see each other’s words only when you have both written something.', 'Make a room', 'You get a link to send to one person.'],
+  new: ['One question a day, for two.', 'Answer in private. You see each other’s words only when you have both written something.', 'Make a room', 'You get a link to send to one person. Were you sent one yourself? Open that link again instead.'],
   join: ['Someone wants to hear from you.', 'You have been invited to a room for two. One question a day, and neither of you sees the other’s answer until both are in.', 'Join the room', 'This link works once, for one person.'],
   device: ['Add this device.', 'This opens your own place in a room on this device.', 'Add this device', 'This link works once, for ten minutes.'],
   broken: ['That link is incomplete.', 'Part of the address is missing. Copy the whole link again and paste it into the address bar.', '', ''],
@@ -271,7 +271,7 @@ function render(greet = false) {
 /** Says only what is true. Without sign-in, any device on your own place can read your answer, whoever holds it. */
 function lockWords({ partner, signedIn, devices }, it) {
   const them = partner?.name || 'your person';
-  if (signedIn) return `Only you can read ${it} until ${them} answers too.`;
+  if (signedIn) return `Hidden from ${them} until you have both answered.`;
   if (hasStranger({ signedIn, devices })) return `Another device is open on your place and can read ${it}. Check it below before you write.`;
   return `Locked for ${them} until you have both answered. Every device on your own place can read ${it}.`;
 }

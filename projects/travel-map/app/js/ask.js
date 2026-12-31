@@ -1,5 +1,5 @@
-// Talks to the worker. A worker that fails is replaced only when it is needed again: when the device is offline,
-// starting it again at once would fail again, without end.
+// Talks to the worker. A worker that fails is replaced only when it is needed again: when the device
+// is offline, starting it again at once would fail again, without end.
 export function makeAsk(create) {
   let worker = null, nextId = 1, heard = false; const waiting = new Map();
   function start() {

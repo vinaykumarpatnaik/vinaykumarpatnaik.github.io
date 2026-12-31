@@ -5,12 +5,13 @@ body { margin: 0; padding-bottom: var(--s7); }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3, strong { color: var(--ink); }
+p, dd { text-wrap: pretty; }
 h1:focus { outline: none; }
 .wrap { width: min(100% - var(--s4) * 2, var(--width)); margin-inline: auto; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--blue-text); outline-offset: 3px; }
 
-.bar { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 72px; }
 .wordmark { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--control); color: var(--ink); font-weight: 700; text-decoration: none; }
 .wordmark svg { width: 28px; fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-linejoin: round; }
 .wordmark path { stroke: var(--blue-text); stroke-linecap: round; }
@@ -97,9 +98,9 @@ textarea { min-height: 128px; resize: vertical; }
 .invite h2 { font: var(--tile-title); letter-spacing: var(--tight); margin-bottom: var(--s1); }
 .invite p { max-width: 52ch; }
 #invite-fallback, #set-fallback { margin-top: var(--s3); }
+#invite-list { margin-top: var(--s2); }
 .history { display: grid; gap: var(--s5); }
 .figure { color: var(--blue-text); font: var(--hero); letter-spacing: var(--tight); font-variant-numeric: tabular-nums; }
-.tally p + p { max-width: 24ch; }
 #history-more { margin-top: var(--s3); }
 
 dialog { width: min(100% - var(--s3) * 2, 560px); max-height: calc(100dvh - var(--s4)); padding: var(--s4); border: 1px solid var(--hairline); border-radius: var(--r-card); background: var(--surface); color: var(--ink-body); overflow: auto; }
@@ -146,12 +147,22 @@ dialog .actions, dialog .note, dialog .error { margin-top: var(--s3); }
 .scene.greeting .arm { animation: wave .4s ease-in-out .9s 6 alternate; }
 @keyframes wave { to { transform: rotate(-24deg); } }
 
+@media (max-width: 359px) {
+  .bar { font-size: .9375rem; }
+  .people p { margin-inline: -6px; }   /* room for "Not answered" on one line */
+}
+@media (min-width: 640px) {
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; top: 24px; left: 64px; right: calc(var(--s5) * -1 + 16px); height: 1px; background: var(--hairline); }
+  .facts > div { grid-template-columns: 160px 1fr; align-items: baseline; }
+  .row { grid-template-columns: 96px 1fr auto; }
+  .row-state { grid-column: 3; margin: 0; }
+}
 @media (min-width: 860px) {
   .entry-top { grid-template-columns: 1fr 1.05fr; align-items: center; gap: var(--s7); }
   .feature-in { padding: var(--s6); }
-  .steps { grid-template-columns: repeat(3, 1fr); gap: var(--s6); }
-  .steps li:not(:last-child)::after { content: ""; position: absolute; top: 24px; left: 64px; right: calc(var(--s6) * -1 + 16px); height: 1px; background: var(--hairline); }
-  .facts > div { grid-template-columns: 160px 1fr; align-items: baseline; }
+  .steps { gap: var(--s6); }
+  .steps li:not(:last-child)::after { right: calc(var(--s6) * -1 + 16px); }
   .stage { grid-template-columns: 1.1fr 1fr; grid-template-rows: auto 1fr; column-gap: var(--s6); }
   .stage-scene { grid-column: 2; grid-row: 1 / 3; align-self: center; }
   .stage-work { grid-column: 1; }
@@ -161,8 +172,7 @@ dialog .actions, dialog .note, dialog .error { margin-top: var(--s3); }
   #opened > div + div { padding-top: 0; border-top: 0; }
   .invite { grid-template-columns: 1fr auto; align-items: center; padding: var(--s5); }
   .history:not(:has(> .tally[hidden])) { grid-template-columns: 240px 1fr; gap: var(--s7); }
-  .row { grid-template-columns: 96px 1fr auto; }
-  .row-state { grid-column: 3; margin: 0; }
+  .tally p + p { max-width: 24ch; }
   dialog { padding: var(--s5); }
 }
 @media (prefers-reduced-motion: reduce) {
