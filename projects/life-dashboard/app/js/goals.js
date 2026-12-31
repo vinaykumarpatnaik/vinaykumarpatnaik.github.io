@@ -1,4 +1,5 @@
 import { AREAS, goalProgress, goalsIn, goalsProgress, planningYear, todayKey, wheelStats, yearGone, yearOf, yearRange } from './core.js';
+import { to } from './place.js';
 import * as store from './store.js';
 import { cleanText, COUNT_MAX, SCREEN } from './schema.js';
 import { h, ui, icons, button, field, tile, feature, statement, act, refresh, toast, focusSoon, eased, $ } from './ui.js';
@@ -90,7 +91,7 @@ function addTile(year) {
     const g = newGoal(text, area, year);
     if (act(() => store.change(n => { n.goals.push(g); }), 'Goal added.', { undo: true })) { $('goal-new').value = ''; ui.goal = g.id; refresh(); }
   };
-  return tile('Write your own', { side: h('a.more', { href: '#settings' }, 'Rename or remove') }, h('form.line-form', { id: 'goal-add', novalidate: true, onsubmit: add },
+  return tile('Write your own', { side: h('a.more', { href: to('settings') }, 'Rename or remove') }, h('form.line-form', { id: 'goal-add', novalidate: true, onsubmit: add },
     field('Goal', h('input', { id: 'goal-new', maxlength: 80, autocomplete: 'off', placeholder: 'Run a 10K', 'data-draft': true })),
     field('Area', h('select', { id: 'goal-area', 'data-draft': true }, h('option', { value: '' }, 'Any area'), AREAS.map(([k, n]) => h('option', { value: k }, n)))), h('button.tinted', { type: 'submit' }, 'Add goal')));
 }
@@ -98,7 +99,7 @@ function addTile(year) {
 /* The life wheel says where care is needed; this shows whether a goal is looking after it. */
 function balance(s, goals, year) {
   const month = Object.keys(s.wheel).sort().at(-1), ratings = s.wheel[month] ?? {}, { lowest } = wheelStats(ratings), bare = lowest.find(k => !goals.some(g => g.area === k));
-  return tile('Goals and life areas', { side: h('a.more', { href: '#wheel' }, 'Rate the wheel') },
+  return tile('Goals and life areas', { side: h('a.more', { href: to('wheel') }, 'Rate the wheel') },
     bare && h('p.note', null, `${NAME[bare]} is your lowest area and has no goal yet.`),
     h('ul.rows', null, AREAS.map(([k, n]) => { const mine = goals.filter(g => g.area === k); return h('li.row', null, h('span.name', null, n), h('span.area', null, ratings[k] ? `${ratings[k]} of 10` : 'Not rated'),
       mine.length ? button(mine.length === 1 ? '1 goal' : `${mine.length} goals`, () => { pick(mine[0].id); setTimeout(() => $('goal-panel')?.scrollIntoView({ block: 'center' }), 40); }, 'pill', { id: 'area-' + k, 'aria-label': `${n}: open ${mine[0].text}` }) : button('Add one', () => { $('goal-area').value = k; $('goal-new').focus(); }, 'pill.idle', { id: 'area-' + k, 'aria-label': `Add a goal for ${n}` })); })));

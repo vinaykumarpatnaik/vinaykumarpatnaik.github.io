@@ -1,4 +1,5 @@
 // Small DOM helpers. Data only ever becomes text nodes or properties, never markup.
+import { go, to } from './place.js';
 import * as store from './store.js';
 export const $ = id => document.getElementById(id);
 const SVG = new Set(['svg', 'path', 'g', 'circle', 'line', 'text', 'rect', 'clipPath']);
@@ -23,6 +24,7 @@ export function h(tag, props, ...kids) {
 }
 const icon = d => () => h('svg.icon', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('path', { d }));
 export const icons = {
+  link: icon('M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1'),
   check: icon('M5 12.5l4.5 4.5L19 7.5'), plus: icon('M12 5v14M5 12h14'), minus: icon('M5 12h14'),
   prev: icon('M15 5l-7 7 7 7'), next: icon('M9 5l7 7-7 7'), close: icon('M7 7l10 10M17 7L7 17'),
   today: icon('M3 19c2.250 0 2.250 1.500 4.500 1.500S9.750 19 12 19s2.250 1.500 4.500 1.500S18.750 19 21 19M4 15h16l-2 2.500M6 15h-2M11 12V3L5 12zM14 12V6l5 6z'),
@@ -34,10 +36,12 @@ export const icons = {
 };
 export const button = (label, onclick, cls = 'outline', props = {}) => h('button.' + cls, { type: 'button', onclick, ...props }, label);
 export const field = (label, input, hint) => h('label.field', null, h('span', null, label), input, hint && h('small', null, hint));
-let nth = 0;
+let placeOf = (page, section) => `${page}/${section}`;
+export const setPlace = f => { placeOf = f; };
 export const tile = (title, opts, ...kids) => {
-  const id = 'h' + (++nth);
-  return h('section.tile' + (opts?.cls ? '.' + opts.cls : ''), { 'aria-labelledby': id }, h('div.tile-head', null, h('h2', { id }, title), opts?.side), kids);
+  const section = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), id = 'h-' + section, page = $('main').dataset.view;
+  const here = page && h('a.here', { href: to(`${page}/${section}`), 'aria-label': `Link to ${title}`, onclick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(placeOf(page, section)); } }, icons.link());
+  return h('section.tile' + (opts?.cls ? '.' + opts.cls : ''), { 'aria-labelledby': id, 'data-section': section }, h('div.tile-head', null, h('div.titled', null, h('h2', { id, tabindex: ui.section === section ? -1 : null }, title), here), opts?.side), kids);
 };
 // The black tile. Its inner box is always in dark colours, so the same controls work on it.
 export const feature = (label, ...kids) => h('section.feature', { 'aria-label': label }, h('div.feature-in', null, kids));
@@ -72,7 +76,7 @@ export function act(run, message, { undo = false } = {}) {
 
 /* ---------- rendering ---------- */
 let view = () => [], pointerDown = false, queued = false;
-const fresh = () => ({ day: null, month: null, metric: 'score', cell: null, year: null, goalYear: null, goal: null, picks: [], extra: null, trend: null, span: 90, edit: null, allSpend: null, wheelMonth: null, pending: null, pendingError: '', confirmWipe: false, scene: null, log: null, logGroup: '', keepAsk: null, moveLater: false, leaveAnyway: false });
+const fresh = () => ({ section: null, day: null, month: null, metric: 'score', cell: null, year: null, goalYear: null, goal: null, picks: [], extra: null, trend: null, span: 90, edit: null, allSpend: null, wheelMonth: null, pending: null, pendingError: '', confirmWipe: false, scene: null, log: null, logGroup: '', keepAsk: null, moveLater: false, leaveAnyway: false });
 export const ui = fresh();
 export const resetUi = () => Object.assign(ui, fresh());
 export const setView = f => { view = f; };

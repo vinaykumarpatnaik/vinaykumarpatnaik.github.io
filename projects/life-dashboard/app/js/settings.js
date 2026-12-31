@@ -1,4 +1,5 @@
-import { AREAS, CURRENCIES, FIGURES, DAY_NAMES, formatDate, goalsIn, monthOf, planningYear, setPlan, todayKey, yearRange } from './core.js';
+import { AREAS, CURRENCIES, FIGURES, formatDate, goalsIn, planningYear, todayKey, yearRange } from './core.js';
+import { go, to } from './place.js';
 import * as store from './store.js';
 import * as sync from './sync.js';
 import { moveTile } from './welcome.js';
@@ -10,33 +11,6 @@ const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const count = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const root = document.documentElement;
-
-const prompt = () => `Help me set up my personal dashboard for ${planningYear(todayKey())}. Interview me, one short question at a time, and wait for each answer. Skip anything I do not want to share, and do not ask for account numbers, passwords or other private identifiers.
-
-Cover these, in order:
-1. My currency (one of ${CURRENCIES.join(', ')}).
-2. Two to four goals for ${planningYear(todayKey())}, which area each belongs to: ${AREAS.map(([k]) => k).join(', ')}, and two to five small steps towards each.
-3. Three to five habits, small enough to keep on a bad day, and which weekdays each is for.
-4. Daily targets: glasses of water (1 to 30), hours of sleep (1 to 16), minutes of movement (1 to 600).
-5. Monthly take-home income.
-6. Monthly bills: name, amount and the day of the month each is due (1 to 31).
-7. What I am saving for, the target, and how much I plan to save each month.
-
-Then show me a short summary and ask if it is right. When I say yes, reply with only one JSON code block in exactly this shape. Use plain numbers without currency symbols. Leave out any part I skipped, and add no other fields. Names must be 80 characters or fewer.
-
-{
-  "kind": "life-dashboard-setup",
-  "v": 1,
-  "currency": "USD",
-  "goals": [{ "text": "Run a 10K", "area": "body", "steps": ["Buy shoes", "Run 5K without stopping"] }],
-  "habits": [{ "name": "Walk after lunch", "days": ["mon", "tue", "wed", "thu", "fri"] }],
-  "daily": { "water": 8, "sleep": 8, "move": 30 },
-  "income": [{ "name": "Salary", "amount": 4200 }],
-  "bills": [{ "name": "Rent", "amount": 1450, "day": 1 }],
-  "savings": { "name": "Emergency fund", "target": 6000, "monthly": 300 }
-}
-
-Days are ${DAY_NAMES.join(', ')}.`;
 
 export const newHabit = (name, days = [0, 1, 2, 3, 4, 5, 6]) => ({ id: store.newId(), name, days, start: todayKey(), end: null });
 function removeHabit(s, id) {
@@ -55,20 +29,8 @@ export function settingsView() {
     h('div.columns', null,
       h('div.column', null, habitsTile(s)),
       h('div.column', null, goalsTile(s), deviceTile(), backupTile(), wipeTile())),
-    tile('Let Claude interview you', { cls: 'talk' }, h('div.claude', null,
-      h('div', null,
-        h('p.note', null, 'Copy the prompt into a chat with Claude and answer its questions. It ends with a block of text to paste here. What you type in that chat goes to Claude, so share only what you want to.'),
-        h('div.actions', null, button('Copy prompt', copyPrompt, 'primary', { id: 'copy-prompt' })),
-        h('details', { id: 'prompt-box' }, h('summary', null, 'Read the prompt first'), h('textarea', { id: 'prompt-text', readonly: true, rows: 8, 'aria-label': 'Prompt for Claude' }, prompt()))),
-      h('div', null, field('Paste the setup here', h('textarea', { id: 'paste', rows: 6, spellcheck: 'false', autocomplete: 'off', 'data-draft': true })),
-        h('div.actions', null, button('Check setup', () => check($('paste').value), 'outline', { id: 'check-paste' }))))),
   ];
 }
-async function copyPrompt() {
-  try { await navigator.clipboard.writeText(prompt()); toast('Prompt copied. Paste it into a chat with Claude.'); }
-  catch { $('prompt-box').open = true; $('prompt-text').focus(); $('prompt-text').select(); toast('This browser blocked copying. The prompt is selected, so copy it by hand.'); }
-}
-
 /* ---------- import ---------- */
 function showPreview(pending, error = '') { ui.pending = pending; ui.pendingError = error; refresh(); setTimeout(() => { const p = $('preview'); p?.scrollIntoView({ block: 'center' }); p?.focus({ preventScroll: true }); }, 50); }
 function closePreview() { ui.pending = null; ui.pendingError = ''; refresh(); }
@@ -82,17 +44,6 @@ async function readFile(e) {
   let raw;
   try { raw = await file.text(); } catch { showPreview(null, 'That file could not be read. Choose it again.'); return; }
   check(raw);
-}
-function applySetup(s, d) {
-  const ym = monthOf(todayKey()), year = planningYear(todayKey()), same = (list, name) => list.some(x => !x.end && x.name.toLowerCase() === name.toLowerCase());
-  if (d.currency) s.currency = d.currency;
-  if (d.daily) s.daily = d.daily;
-  for (const x of d.habits) if (!same(s.habits, x.name)) s.habits.push(newHabit(x.name, x.days));
-  for (const x of d.goals) if (!goalsIn(s, year).some(g => g.text.toLowerCase() === x.text.toLowerCase())) s.goals.push({ id: store.newId(), text: x.text, area: x.area, done: false, year, steps: x.steps.map(t => ({ id: store.newId(), text: t, done: false })), count: null });
-  for (const x of d.income) if (!same(s.money.income, x.name)) s.money.income.push({ id: store.newId(), ...x, start: ym, end: null });
-  for (const x of d.bills) if (!same(s.money.bills, x.name)) s.money.bills.push({ id: store.newId(), ...x, paid: [], start: ym, end: null });
-  if (d.savings) { Object.assign(s.money.savings, { name: d.savings.name, target: d.savings.target }); setPlan(s.money.savings, d.savings.monthly, ym); }
-  s.ready = true;
 }
 /** Days measured elsewhere: what the file holds, and what it will and will not touch. */
 function daysPreview(data) {
@@ -109,21 +60,18 @@ function preview() {
   if (ui.pendingError) return h('section.tile.preview', { id: 'preview', tabindex: -1, role: 'alert' }, h('h2', null, 'Not imported'), h('p', null, ui.pendingError), h('p.note', null, 'Nothing was changed.'), h('div.actions', null, button('Close', closePreview, 'outline', { id: 'preview-close' })));
   if (!ui.pending) return null;
   if (ui.pending.kind === 'days') return daysPreview(ui.pending.data);
-  const { kind, data: d, saved } = ui.pending, setup = kind === 'setup', g = d.daily;
-  const lines = setup
-    ? [['Habits', d.habits.map(x => x.name)], [`Goals for ${planningYear(todayKey())}`, d.goals.map(x => x.steps.length ? `${x.text} (${count(x.steps.length, 'step')})` : x.text)], ['Income', d.income.map(x => x.name)], ['Bills', d.bills.map(x => x.name)], ['Savings', d.savings ? [d.savings.name || 'A savings plan'] : []], ['Daily', g ? [`${g.water} glasses`, `${g.sleep} hours`, `${g.move} minutes`] : []], ['Currency', d.currency ? [d.currency] : []]]
-    : [['Saved', [formatDate(saved, { year: 'numeric', month: 'long', day: 'numeric' })]], ['Holds', [count(Object.keys(d.days).length, 'day'), count(d.habits.filter(x => !x.end).length, 'habit'), count(d.money.bills.length, 'bill'), count(d.money.spending.length, 'spending entry', 'spending entries'), count(Object.keys(d.wheel).length, 'wheel')]]];
-  const wait = setup ? 1 : store.daysToSend(d);
+  const { data: d, saved } = ui.pending, wait = store.daysToSend(d);
+  const lines = [['Saved', [formatDate(saved, { year: 'numeric', month: 'long', day: 'numeric' })]], ['Holds', [count(Object.keys(d.days).length, 'day'), count(d.habits.filter(x => !x.end).length, 'habit'), count(d.money.bills.length, 'bill'), count(d.money.spending.length, 'spending entry', 'spending entries'), count(Object.keys(d.wheel).length, 'wheel')]]];
   const apply = () => {
     const undo = store.get().ready;
-    if (act(() => setup ? store.changePlan(s => applySetup(s, d)) : store.replace(d), setup ? 'Setup added.' : 'Backup restored.', { undo })) { if ($('paste')) $('paste').value = ''; closePreview(); }
+    if (act(() => store.replace(d), 'Backup restored.', { undo })) { closePreview(); }
   };
   return h('section.tile.preview', { id: 'preview', tabindex: -1, 'aria-label': 'Check before importing' },
-    h('h2', null, setup ? 'Ready to add this setup' : 'Replace everything with this backup?'),
+    h('h2', null, 'Replace everything with this backup?'),
     h('ul.rows', null, lines.filter(([, v]) => v.length).map(([k, v]) => h('li.row', null, h('span.when', null, k), h('span.name', null, v.join(', '))))),
-    h('p.note', null, setup ? 'New items are added to what you have. Items with the same name are left alone. Daily goals, currency and the savings plan are replaced if they are listed.' : sync.enabled ? 'Your entries are replaced on every device. You can undo for a few seconds, and the history keeps what was there.' : 'What is here now is replaced. You can undo for a few seconds after.'),
+    h('p.note', null, sync.enabled ? 'Your entries are replaced on every device. You can undo for a few seconds, and the history keeps what was there.' : 'What is here now is replaced. You can undo for a few seconds after.'),
     sync.enabled && wait > 1 && h('p.note', null, `This is a large backup. Sending all of it takes about ${wait} days, so keep using this browser until it says Saved.`),
-    h('div.actions', null, button(setup ? 'Add this setup' : 'Restore backup', apply, 'primary', { id: 'apply-import' }), button('Cancel', closePreview, 'outline', { id: 'preview-close' })));
+    h('div.actions', null, button('Restore backup', apply, 'primary', { id: 'apply-import' }), button('Cancel', closePreview, 'outline', { id: 'preview-close' })));
 }
 
 /* ---------- tiles ---------- */
@@ -209,7 +157,7 @@ function deviceTile() {
   if (!sync.enabled) return null;
   const me = store.thisDevice(), n = store.pending().length, aside = store.heldBack().length || store.oldData();
   const save = rename(me.name, name => { sync.renameDevice(name.slice(0, 40)); toast('Device renamed.'); }, 'A device needs a name, so you can tell it apart in the history.');
-  return tile('This device', { side: h('a.more', { href: '#history' }, 'See history') },
+  return tile('This device', { side: h('a.more', { href: to('history') }, 'See history') },
     field('Name', h('input', { id: 'device-name', value: me.name, maxlength: 40, autocomplete: 'off', onchange: save })),
     h('p.note', null, 'On a computer you share, sign out when you finish. That removes the copy kept in this browser.'),
     button('Sign out and clear this device', () => { if (n || !sync.online()) { toast(n ? 'Some changes are not sent yet. Connect and wait for Saved first.' : 'Connect first, so nothing is lost.'); return; }
@@ -230,6 +178,6 @@ function wipeTile() {
         e.currentTarget.disabled = true;
         if (!await sync.wipe()) { toast('The server did not answer, so this may not have happened. Check the connection and try again.'); refresh(); return; }
         resetUi(); delete root.dataset.theme; try { saveTheme('auto'); } catch { /* already blocked */ }
-        location.hash = 'today'; refresh(); toast('Everything is deleted.');
+        go('today'); toast('Everything is deleted.');
       }, 'ink', { id: 'wipe-yes' })));
 }

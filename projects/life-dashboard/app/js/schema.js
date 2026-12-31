@@ -1,6 +1,6 @@
-// Strict checks for anything that enters the app: backups, setup JSON and saved data.
+// Strict checks for anything that enters the app: backups, files of days and saved data.
 // Unknown fields, wrong types and out-of-range values are refused, never repaired.
-import { VERSION, AREAS, CURRENCIES, DAY_NAMES, FIGURES, FIRST_YEAR, LAST_YEAR, isDate, isMonth } from './core.js';
+import { VERSION, AREAS, CURRENCIES, FIGURES, FIRST_YEAR, LAST_YEAR, isDate, isMonth } from './core.js';
 
 // Room for as many years as the server's own store can hold, so every backup can be restored.
 export const MAX_BYTES = 24 * 1024 * 1024;
@@ -126,26 +126,6 @@ export function validateState(raw) {
   };
 }
 
-const cents = (v, p, min) => { num(v, p, min, MONEY / 100, false); return Math.max(min ? 1 : 0, Math.round(v * 100)); };
-export function validateSetup(v) {
-  obj(v, 'The setup', ['kind', 'v'], ['currency', 'habits', 'goals', 'daily', 'income', 'bills', 'savings']);
-  if (v.v !== 1) fail('The setup', 'must be version 1');
-  const out = {};
-  if (v.currency !== undefined) out.currency = one(v.currency, 'Currency', CURRENCIES);
-  if (v.daily !== undefined) out.daily = daily(v.daily, 'Daily goals');
-  out.habits = arr(v.habits ?? [], 'Habit', 12, (x, p) => {
-    obj(x, p, ['name'], ['days']);
-    const days = unique(arr(x.days ?? DAY_NAMES, p + ' days', 7, (d, q) => DAY_NAMES.indexOf(one(d, q, DAY_NAMES))), p + ' days');
-    if (!days.length) fail(p, 'needs at least one day');
-    return { name: text(x.name, p + ' name'), days: days.sort() };
-  });
-  out.goals = arr(v.goals ?? [], 'Goal', 20, (x, p) => { obj(x, p, ['text'], ['area', 'steps']); return { text: text(x.text, p + ' text'), area: x.area == null ? null : one(x.area, p + ' area', areaKeys), steps: arr(x.steps ?? [], p + ' step', 12, (t, q) => text(t, q)) }; });
-  out.income = arr(v.income ?? [], 'Income', 20, (x, p) => { obj(x, p, ['name', 'amount']); return { name: text(x.name, p + ' name'), amount: cents(x.amount, p + ' amount', 0.01) }; });
-  out.bills = arr(v.bills ?? [], 'Bill', 50, (x, p) => { obj(x, p, ['name', 'amount', 'day']); return { name: text(x.name, p + ' name'), amount: cents(x.amount, p + ' amount', 0.01), day: num(x.day, p + ' due day', 1, 31) }; });
-  if (v.savings !== undefined) { obj(v.savings, 'Savings', ['name', 'target', 'monthly']); out.savings = { name: text(v.savings.name, 'Savings name', 0), target: cents(v.savings.target, 'Savings target', 0), monthly: cents(v.savings.monthly, 'Monthly savings', 0) }; }
-  return out;
-}
-
 /** Days measured somewhere else, such as a watch or another log. Only numbers, and only for real dates. */
 export function validateDays(v) {
   obj(v, 'The file', ['kind', 'v', 'days'], ['name']);
@@ -164,13 +144,12 @@ export function validateDays(v) {
 export function parseImport(raw) {
   if (new TextEncoder().encode(raw).length > MAX_BYTES) fail('The file', `is over ${MAX_BYTES / 1024 / 1024} MB`);
   const body = raw.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```$/, '');
-  if (!body) fail('Nothing to import:', 'choose a file or paste the JSON first');
+  if (!body) fail('Nothing to import:', 'the file is empty');
   let v;
-  try { v = JSON.parse(body); } catch { fail('This', 'is not valid JSON. Copy the whole block, from { to }'); }
+  try { v = JSON.parse(body); } catch { fail('This', 'is not a file this dashboard can read'); }
   // The first version of the app named its files after 2027. Those still open.
   const kind = typeof v?.kind === 'string' ? v.kind.replace(/^life-2027-/, 'life-dashboard-') : '';
   if (kind === 'life-dashboard-days') return { kind: 'days', data: validateDays(v) };
-  if (kind === 'life-dashboard-setup') return { kind: 'setup', data: validateSetup(v) };
   if (kind === 'life-dashboard-backup') { obj(v, 'The backup', ['kind', 'saved', 'data']); date(v.saved, 'Backup date'); return { kind: 'backup', saved: v.saved, data: validateState(v.data) }; }
-  return fail('This', 'is not a backup, a setup or a file of days made for this dashboard');
+  return fail('This', 'is not a backup or a file of days made for this dashboard');
 }

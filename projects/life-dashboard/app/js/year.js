@@ -1,4 +1,5 @@
 import { AREAS, MOOD, PARTS, addDays, dateIn, dayDiff, daysInMonth, formatDate, formatMoney, formatMonth, goalProgress, goalsIn, level, scoreDay, todayKey, yearEnd, yearOf, yearRange, yearStart } from './core.js';
+import { go, to } from './place.js';
 import * as store from './store.js';
 import { h, ui, icons, button, tile, feature, statement, act, refresh, $ } from './ui.js';
 import { PART_LABEL, whereInYear } from './today.js';
@@ -72,9 +73,9 @@ export function yearView() {
         Array.from({ length: 31 }, (_, d) => h('span.dlabel', { 'aria-hidden': 'true', vars: { '--d': String(d + 1) } }, d === 0 || (d + 1) % 5 === 0 ? String(d + 1) : '')),
         h('span.mavg.head', { vars: { '--m': '0' } }, money ? 'Total' : 'Average'), months),
       h('div.chosen-day', null, h('p', { 'aria-live': 'polite' }, h('strong', null, formatDate(chosen)), h('span', null, v ? v.text : chosen > today ? 'Still to come' : 'Nothing logged'), s.days[chosen]?.line && h('span.day-line', null, s.days[chosen].line)),
-        chosen <= today && button('Open this day', () => { ui.day = chosen === today ? null : chosen; location.hash = 'today'; }, 'outline', { id: 'open-day' }))),
+        chosen <= today && button('Open this day', () => { go(chosen === today ? 'today' : 'today/' + chosen); }, 'outline', { id: 'open-day' }))),
     trendTile(s, today),
-    tile(`Goals for ${year}`, { side: h('a.more', { href: '#goals', onclick: () => { ui.goalYear = year; ui.goal = null; } }, 'Open the map') }, goals.length ? h('ul.rows', null, goals.map(g => h('li.row' + (g.done ? '.done' : ''), null,
+    tile(`Goals for ${year}`, { side: h('a.more', { href: to('goals/' + year) }, 'Open the map') }, goals.length ? h('ul.rows', null, goals.map(g => h('li.row' + (g.done ? '.done' : ''), null,
       h('button.habit', { type: 'button', id: 'goal-' + g.id, 'aria-pressed': String(g.done), onclick: () => act(() => store.change(n => { const x = n.goals.find(x => x.id === g.id); x.done = !x.done; }), !g.done && 'Done. One for the logbook.') },
         h('span.tick', { 'aria-hidden': 'true' }, icons.check()), h('span.name', null, g.text), g.area && h('span.area', null, AREAS.find(([k]) => k === g.area)[1]), !g.done && goalProgress(g) > 0 && h('span.pill', null, `${Math.round(goalProgress(g) * 100)}%`))))) : h('p.empty', null, 'No goals yet. Two or three is plenty for a year.')),
   ];

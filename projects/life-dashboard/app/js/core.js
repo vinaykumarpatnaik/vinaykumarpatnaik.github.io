@@ -3,7 +3,6 @@ import { now } from './clock.js';
 
 export const VERSION = 5;
 export const MOOD = ['Rough', 'Low', 'Okay', 'Good', 'Great'], ENERGY = ['Empty', 'Low', 'Steady', 'Good', 'Full'];
-export const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export const AREAS = [
   ['home', 'Home'], ['body', 'Body'], ['mind', 'Mind'], ['money', 'Money'],
   ['work', 'Work'], ['love', 'Love'], ['family', 'Family'], ['fun', 'Fun'],

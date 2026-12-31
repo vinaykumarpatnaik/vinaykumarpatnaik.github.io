@@ -1,4 +1,5 @@
 import { AREAS, ENERGY, FIGURES, MOOD, PARTS, addDays, dayDiff, daysInYear, formatDate, formatMoney, habitRuns, monthOf, monthSummary, newDay, scoreDay, streak, todayKey, yearOf, yearStart } from './core.js';
+import { to } from './place.js';
 import * as store from './store.js';
 import { h, ui, icons, button, tile, feature, statement, act, refresh, toast, eased, $ } from './ui.js';
 import { now } from './clock.js';
@@ -38,7 +39,7 @@ export function todayView() {
       scene(key, score)),
     bodyBlock(key, day),
     h('div.columns', null,
-      h('div.column', null, habitsBlock(s, key, day), isToday && tile('Spending', { side: h('a.more', { href: '#money' }, 'See the month') }, spendForm(today)), week(s, key, today)),
+      h('div.column', null, habitsBlock(s, key, day), isToday && tile('Spending', { side: h('a.more', { href: to('money') }, 'See the month') }, spendForm(today)), week(s, key, today)),
       h('div.column', null, checkIn(key, day, isToday), isToday && laterBlock(s, day), formula(day, score))),
   ];
 }
@@ -46,8 +47,8 @@ export function todayView() {
 function spendLead(s, today) {
   const m = monthSummary(s, monthOf(today), today), money = v => formatMoney(v, s.currency);
   const box = (figure, note, quiet) => h('div.lead', null, h('p.figure' + (quiet ? '.quiet' : figure.length > 10 ? '.longer' : figure.length > 7 ? '.long' : ''), { id: 'safe' }, figure), h('p.lead-label', null, 'Safe to spend today'), h('p.note', null, note));
-  if (!m.income && !m.over) return box('Not set', [h('a', { href: '#money' }, 'Add your income'), ' to see it.'], true);
-  if (m.over) return box(money(0), [h('a', { href: '#money' }, `This month is ${money(m.over)} over`), '. See what to trim.']);
+  if (!m.income && !m.over) return box('Not set', [h('a', { href: to('money') }, 'Add your income'), ' to see it.'], true);
+  if (m.over) return box(money(0), [h('a', { href: to('money') }, `This month is ${money(m.over)} over`), '. See what to trim.']);
   return box(money(m.perDay), m.daysLeft === 1 ? 'This is the last day of the month.' : `And on each of the ${m.daysLeft} days left, counting today.`);
 }
 function nextStep(day, score) {
@@ -105,7 +106,7 @@ function tasksBlock(key, day) {
 }
 
 function habitsBlock(s, key, day) {
-  const list = day.due.map(id => s.habits.find(x => x.id === id)).filter(Boolean), edit = h('a.more', { href: '#settings' }, 'Edit');
+  const list = day.due.map(id => s.habits.find(x => x.id === id)).filter(Boolean), edit = h('a.more', { href: to('settings') }, 'Edit');
   if (!list.length) return tile('Habits', { side: edit }, h('p.empty', null, s.habits.some(x => !x.end) ? 'Nothing is due this day, so its points go to the other parts.' : 'No habits yet. Start with one you could keep on a bad day.'));
   return tile('Habits', { side: edit }, h('ul.rows', null, list.map(x => {
     const done = day.done.includes(x.id), n = streak(s, x, key);

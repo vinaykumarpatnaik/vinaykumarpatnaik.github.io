@@ -17,7 +17,7 @@
   }
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:56px}
 body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -44,7 +44,16 @@ h3{font-size:19px;font-weight:700;letter-spacing:-0.015em}
 p{color:var(--body);max-width:66ch;text-wrap:pretty}
 p + p{margin-top:12px}
 /* one gap between a heading or paragraph and the block after it */
-h2 + .panel,h2 + .stack,p + .stack,p + .metrics,p + pre{margin-top:20px}
+.titled + .panel,.titled + .stack,p + .stack,p + .metrics,p + pre{margin-top:20px}
+
+/* A quiet link beside each heading: shown on hover and by keyboard, faint on a touch screen. */
+.titled{display:flex;align-items:center}
+.titled > h2,.titled > h3{margin-bottom:0}
+.here{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-block:-10px;color:var(--link);opacity:0}
+.here svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.titled:hover > .here,.here:focus-visible{opacity:1}
+@media (hover:none){.here{opacity:.55}}
+.titled{margin-bottom:10px}
 
 /* panels and metric tiles */
 .panel{background:var(--surface);border-radius:24px;padding:32px}

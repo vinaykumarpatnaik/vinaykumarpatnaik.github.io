@@ -43,6 +43,7 @@ function showProblem(title, text, lists) {
   $('problem-list').replaceChildren(...lists.filter(l => l.items.length).flatMap(l => [el('h3', {}, l.title), el('ul', {}, l.items.map(x => el('li', {}, x)))]));
 }
 
+let moved = false; for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, () => { moved = true; }, { once: true, passive: true });
 async function start() {
   let result;
   try {
@@ -64,6 +65,7 @@ async function start() {
     showProblem(notes.length ? 'shop.json works, with notes.' : 'shop.json has no mistakes.', 'Only you see this check, because the address ends in ?check.', [{ title: 'Worth a look', items: notes }]);
   }
   drawShop(); drawMenu(); drawBasket(); drawStatus(); setupForm();
+  if (location.hash && !moved) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });   // the menu was not there yet when the browser looked
   setInterval(drawStatus, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) drawStatus(); });
 }
@@ -119,11 +121,19 @@ function drawStatus() {
 
 const allergenText = item => (item.allergens ? `Allergens: ${item.allergens}` : 'Allergens: ask us');
 
+// An address for each part of the menu, such as #menu-bowls. The older #group-0 still works.
+const placeOf = (c, i) => `menu-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || i + 1}`;
+function hereLink(id, name) {
+  const link = document.querySelector('.visit .here').cloneNode(true);
+  link.setAttribute('href', `#${id}`); link.setAttribute('aria-label', `Link to ${name}`);
+  return link;
+}
+
 function drawMenu() {
   $('jump').hidden = shop.menu.length < 2;
-  $('jump-row').replaceChildren(...shop.menu.map((c, i) => el('a', { href: `#group-${i}` }, c.name)));
-  $('menu').replaceChildren(...shop.menu.map((c, ci) => el('section', { className: 'group', id: `group-${ci}`, 'aria-labelledby': `group-title-${ci}` },
-    el('h2', { id: `group-title-${ci}` }, c.name), c.note && el('p', { className: 'soft' }, c.note),
+  $('jump-row').replaceChildren(...shop.menu.map((c, i) => el('a', { href: `#${placeOf(c, i)}` }, c.name)));
+  $('menu').replaceChildren(...shop.menu.map((c, ci) => el('section', { className: 'group', id: `group-${ci}`, 'aria-labelledby': placeOf(c, ci) },
+    el('div', { className: 'titled' }, el('h2', { id: placeOf(c, ci) }, c.name), hereLink(placeOf(c, ci), c.name)), c.note && el('p', { className: 'soft' }, c.note),
     el('ul', {}, c.items.map((item, ii) => {
       let art = drawing(item.drawing);
       if (item.picture) {
