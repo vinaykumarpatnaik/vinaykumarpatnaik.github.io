@@ -6,3 +6,4 @@
 .framed .demo-bar{display:none}
 /* The status line reserves two lines on a phone; on a tablet one line is enough. */
 @media (min-width:600px) and (max-width:899px){.hero-line{min-height:0}}
+[tabindex="-1"]:focus{outline:none}

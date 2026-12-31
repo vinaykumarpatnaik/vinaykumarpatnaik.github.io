@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works, Demand forecasting and replenishment — Vinay Kumar Patnaik</title>
+<meta name="description" content="A live demo that cleans raw weekly sales data, forecasts demand per SKU with Holt-Winters written from scratch, scores it on a holdout against a seasonal-naive baseline, and turns the forecast into a reorder point.">
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://vinaykumarpatnaik.com/projects/demand-forecast/">
+<link rel="icon" href="/images/avatar.png">
+<link rel="stylesheet" href="/projects/shared.css">
+<style>
+  /* Chart series colours. Blue and orange were checked for colour-blind separation
+     and 3:1 contrast on both the light and the dark panel surface. */
+  .viz{--s-model:#2a78d6;--s-base:#eb6834;--s-actual:var(--ink);--s-history:var(--muted);--grid:var(--hair)}
+  @media (prefers-color-scheme:dark){.viz{--s-model:#3987e5;--s-base:#d95926}}
+
+  .stack{display:grid;gap:16px}
+  .panel h3{margin-bottom:12px}
+  .panel h3 + p{margin-top:-6px;margin-bottom:14px;font-size:15px;color:var(--muted)}
+  .runrow{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:end}
+  .runrow input[type=number]{width:130px}
+  .status{font-size:14px;color:var(--muted);margin-top:12px;min-height:21px}
+  .bar{margin-top:14px}
+
+  .steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;counter-reset:step}
+  .steps li{counter-increment:step;background:var(--field);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--body)}
+  .steps li b{display:block;font-size:24px;font-weight:800;letter-spacing:-0.03em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+  .steps li .t{display:block;font-weight:600;color:var(--ink)}
+  .steps li .t::before{content:counter(step) ". ";color:var(--muted)}
+  .steps li .d{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .fine{font-size:13px;color:var(--muted);margin-top:12px;max-width:none}
+
+  .picks{display:grid;gap:10px;margin-top:16px}
+  .pickrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .pickrow .lab{font-size:14px;font-weight:600;color:var(--muted);width:100%}
+  .chip{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:980px;border:1px solid var(--hair);background:var(--field);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+  .chip:hover{border-color:var(--link)}
+  .chip[aria-pressed=true]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);color:var(--link)}
+
+  .skuline{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:20px 0 6px}
+  .skuline h3{margin:0}
+  .skuline span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--body);margin:8px 0 4px;list-style:none}
+  .legend li{display:inline-flex;align-items:center;gap:8px}
+  .legend svg{flex:none}
+  .chartbox{position:relative}
+  .chartbox svg.chart{display:block;width:100%;height:auto;border-radius:10px;touch-action:pan-y}
+  .chart text{font-family:var(--font);font-size:12px;fill:var(--muted)}
+  .chart .gridline{stroke:var(--grid);stroke-width:1}
+  .chart .axis{stroke:var(--grid);stroke-width:1}
+  .chart .hold{fill:var(--field)}
+  .chart .split{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4}
+  .chart .l-history{fill:none;stroke:var(--s-history);stroke-width:1.5;stroke-linejoin:round}
+  .chart .l-actual{fill:none;stroke:var(--s-actual);stroke-width:2;stroke-linejoin:round}
+  .chart .l-model{fill:none;stroke:var(--s-model);stroke-width:2.25;stroke-linejoin:round}
+  .chart .l-base{fill:none;stroke:var(--s-base);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+  .chart .cross{stroke:var(--muted);stroke-width:1}
+  .chart .dot{stroke:var(--surface);stroke-width:2}
+  .tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--body);box-shadow:0 6px 24px rgba(0,0,0,.14);min-width:170px;z-index:2}
+  .tip[hidden]{display:none}
+  .tip .w{font-weight:600;color:var(--muted);margin-bottom:4px}
+  .tip .r{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .tip .r span{display:inline-flex;align-items:center;gap:6px}
+  .tip .r b{color:var(--ink);font-variant-numeric:tabular-nums}
+  details{margin-top:12px}
+  summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--link);min-height:44px;display:inline-flex;align-items:center}
+  details .scroll{max-height:320px;overflow-y:auto}
+
+  .replen{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:18px}
+  .replen div{background:var(--field);border-radius:14px;padding:14px 16px}
+  .replen b{display:block;font-size:26px;font-weight:800;letter-spacing:-0.03em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+  .replen span{display:block;font-size:13px;line-height:1.35;color:var(--muted);margin-top:4px}
+  .controls input[type=number]{width:120px}
+  @media (max-width:760px){.replen{grid-template-columns:repeat(2,minmax(0,1fr))}.replen > div:last-child{grid-column:1/-1}}
+  .advice{margin-top:14px;font-size:15px}
+
+  .tablebox{max-height:520px;overflow:auto}
+  .tablebox thead th{position:sticky;top:0;background:var(--surface);z-index:1;padding:0}
+  .sortbtn{font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer;min-height:44px;padding:4px 8px;width:100%;text-align:left;vertical-align:bottom;white-space:normal;line-height:1.25}
+  th.num .sortbtn{text-align:right}
+  .sortbtn:hover{color:var(--ink)}
+  th[aria-sort=ascending] .sortbtn::after{content:" \25B2";font-size:9px}
+  th[aria-sort=descending] .sortbtn::after{content:" \25BC";font-size:9px}
+  th[aria-sort] .sortbtn{color:var(--ink)}
+  .rowbtn{font:inherit;font-size:inherit;font-weight:600;color:var(--link);background:none;border:0;cursor:pointer;min-height:44px;padding:0;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rowbtn:hover{text-decoration:underline}
+  tbody td{padding-block:0}
+  tbody tr.sel td{background:var(--tag)}
+  td.name{min-width:150px}
+  #results td{padding-inline:8px}
+  .win{font-size:13px;font-weight:600;white-space:nowrap}
+  .win.base{color:var(--warn)}
+  .win.model{color:var(--body)}
+  #metrics{margin-top:16px}
+  #metrics .v{font-size:clamp(28px,3.3vw,36px)}
+  @media (max-width:560px){.chip{font-size:13px;padding:0 11px}.pickrow{gap:6px}}
+  /* five tiles on a tablet: three, then two, with no gap left over */
+  @media (min-width:560px) and (max-width:911px){#metrics{grid-template-columns:repeat(6,minmax(0,1fr))}#metrics > *{grid-column:span 2}#metrics > :nth-child(n+4){grid-column:span 3}}
+  #howcode{max-height:none}
+</style>
+<script src="/projects/links.js" defer></script>
+</head>
+<body>
+<nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
+
+<header class="head wrap">
+  <p class="kind">Data</p>
+  <h1>Demand forecasting and replenishment</h1>
+  <p class="sub">I built this to take messy sales data all the way to a stocking decision. It cleans three years of weekly sales, forecasts each product with Holt-Winters (which I wrote from scratch), tests the forecast on weeks the model never saw, and turns it into a reorder point.</p>
+  <p class="note">Personal project, built on my own time. It is not affiliated with, endorsed by or based on the code or data of any employer. Everything runs in your browser on sample data generated from a seeded random number generator, and all stores, products and figures are invented.</p>
+</header>
+
+<main class="wrap">
+  <section id="demo" aria-labelledby="demo-h">
+    <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="/projects/demand-forecast/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <div class="stack">
+
+      <div class="panel">
+        <div class="runrow">
+          <label for="seed">Seed
+            <input type="number" id="seed" value="20260" min="1" max="999999999" step="1" inputmode="numeric">
+          </label>
+          <button class="btn btn-primary" id="run" type="button">Run again</button>
+          <button class="btn btn-ghost" id="reseed" type="button">New random seed</button>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+        <p class="status" id="status" role="status" aria-live="polite">Starting…</p>
+      </div>
+
+      <div class="panel">
+        <h3>1. Data-quality pipeline</h3>
+        <p>The raw data comes with planted problems, and the pipeline has to find them without being told where they are.</p>
+        <ol class="steps" id="steps"></ol>
+        <p class="fine" id="injected"></p>
+      </div>
+
+      <div class="panel viz">
+        <h3>2. Forecast on the holdout</h3>
+        <p>Trained on weeks 1 to 130. The last 26 weeks are held out and only used for scoring.</p>
+        <div class="controls">
+          <label for="sku">SKU
+            <select id="sku"></select>
+          </label>
+          <label for="view">Chart range
+            <select id="view">
+              <option value="78" selected>Last 78 weeks</option>
+              <option value="156">All 156 weeks</option>
+            </select>
+          </label>
+        </div>
+        <div class="picks">
+          <div class="pickrow"><span class="lab" id="worst-l">Worst 5 by Holt-Winters WAPE</span><span id="worst" role="group" aria-labelledby="worst-l" class="pickrow"></span></div>
+          <div class="pickrow"><span class="lab" id="best-l">Best 5 by Holt-Winters WAPE</span><span id="best" role="group" aria-labelledby="best-l" class="pickrow"></span></div>
+        </div>
+
+        <div class="skuline" aria-live="polite">
+          <h3 id="skuname">&nbsp;</h3>
+          <span id="skustats"></span>
+        </div>
+        <ul class="legend" aria-label="Chart legend">
+          <li><svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" style="stroke:var(--s-history);stroke-width:1.5"/></svg>Cleaned history (thin grey)</li>
+          <li><svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" style="stroke:var(--s-actual);stroke-width:2"/></svg>Holdout actuals (bold solid)</li>
+          <li><svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" style="stroke:var(--s-model);stroke-width:2.25"/></svg>Holt-Winters (solid blue)</li>
+          <li><svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" style="stroke:var(--s-base);stroke-width:2;stroke-dasharray:6 4"/></svg>Seasonal naive (dashed orange)</li>
+        </ul>
+        <div class="chartbox" id="chartbox">
+          <svg class="chart" id="chart" role="img" tabindex="0" aria-label="Weekly units chart"></svg>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <p class="fine">Hover, touch or focus the chart and use the arrow keys to read values week by week.</p>
+        <details>
+          <summary>Holdout weeks as a table</summary>
+          <div class="scroll"><table id="weeks"><thead><tr><th>Week</th><th class="num">Actual</th><th class="num">Holt-Winters</th><th class="num">Seasonal naive</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h3>3. Replenishment for the selected SKU</h3>
+        <p>The model is refitted on all 156 weeks to forecast the weeks ahead. Forecast error on the holdout sets the safety stock.</p>
+        <div class="controls">
+          <label for="lead">Lead time (weeks)
+            <input type="number" id="lead" value="2" min="1" max="8" step="1" inputmode="numeric">
+          </label>
+          <label for="svc">Service level
+            <select id="svc">
+              <option value="90">90%</option>
+              <option value="95" selected>95%</option>
+              <option value="98">98%</option>
+              <option value="99">99%</option>
+            </select>
+          </label>
+          <label for="cycle">Order cycle (weeks)
+            <input type="number" id="cycle" value="4" min="1" max="12" step="1" inputmode="numeric">
+          </label>
+          <label for="onhand">Units on hand
+            <input type="number" id="onhand" value="0" min="0" step="1" inputmode="numeric">
+          </label>
+        </div>
+        <div aria-live="polite">
+          <div class="replen" id="replen"></div>
+          <p class="advice" id="advice"></p>
+        </div>
+        <p class="fine" id="replen-note"></p>
+      </div>
+
+      <div class="panel">
+        <h3>Results for every SKU</h3>
+        <p id="tablesum" aria-live="polite">&nbsp;</p>
+        <div class="scroll tablebox">
+          <table id="results">
+            <thead><tr>
+              <th data-k="id"><button class="sortbtn" type="button">SKU</button></th>
+              <th data-k="name"><button class="sortbtn" type="button">Product</button></th>
+              <th class="num" data-k="units"><button class="sortbtn" type="button">Holdout units</button></th>
+              <th class="num" data-k="wapeM"><button class="sortbtn" type="button">WAPE Holt-Winters</button></th>
+              <th class="num" data-k="wapeB"><button class="sortbtn" type="button">WAPE seasonal naive</button></th>
+              <th class="num" data-k="impr"><button class="sortbtn" type="button">Improvement</button></th>
+              <th class="num" data-k="biasM"><button class="sortbtn" type="button">Bias</button></th>
+              <th data-k="winner"><button class="sortbtn" type="button">Better on holdout</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="fine">Improvement is the relative drop in WAPE against the baseline. Negative means the baseline was better. Bias is total forecast minus total actual, as a share of actual. Select a SKU to chart it.</p>
+      </div>
+    </div>
+
+    <div class="metrics" id="metrics">
+      <div class="metric"><div class="v" id="m-wm">…</div><div class="l">WAPE, Holt-Winters, all SKUs on the holdout</div></div>
+      <div class="metric"><div class="v" id="m-wb">…</div><div class="l">WAPE, seasonal naive baseline</div></div>
+      <div class="metric"><div class="v" id="m-imp">…</div><div class="l">Relative improvement over the baseline</div></div>
+      <div class="metric"><div class="v" id="m-share">…</div><div class="l" id="m-share-l">Share of SKUs where Holt-Winters wins</div></div>
+      <div class="metric"><div class="v" id="m-rows">…</div><div class="l">Rows removed or corrected by the pipeline</div></div>
+    </div>
+    <p class="fine" id="overall-extra"></p>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="titled"><h2 id="how-h" tabindex="-1" autofocus>How it works</h2><a class="here" href="/projects/demand-forecast/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p>The demo generates 40 products with 156 weeks of unit sales each. Every SKU has its own level, trend, yearly season, promo spikes and noise, and a few are slow sellers with many zero weeks. Then it breaks the data on purpose: duplicated rows, missing weeks, negative quantities and a few extreme values. The pipeline removes duplicates, fills gaps, flips sign errors and caps outliers. Every cleaning rule only looks backwards in time or stays inside its own side of the train and holdout split, so nothing from the holdout leaks into training.</p>
+    <p>I use additive Holt-Winters with a 52-week season. It keeps three numbers up to date each week: the level, the trend, and a seasonal offset for that week of the year. Three weights control how fast each one reacts. I pick the weights per SKU with a small grid search: fit on weeks 1 to 104, forecast weeks 105 to 130, keep the weights with the lowest error. The last 26 weeks play no part in that choice. The grid is kept small and slow-moving on purpose, because one validation slice is easy to overfit.</p>
+    <p>Scoring on a holdout matters because a model always looks good on the data it was fitted to. The baseline is seasonal naive, which repeats the same week from last year. It is hard to beat on seasonal retail data, so it is the right thing to compare against. I use WAPE, total absolute error divided by total units, instead of MAPE. MAPE divides by each week's actual, so it breaks on zero weeks and lets slow sellers with tiny volumes dominate the average. WAPE stays defined and weights errors by the units that matter. Holdout weeks that had to be imputed are left out of the score.</p>
+    <p>For replenishment, safety stock is z × σ × √lead time, where σ is the standard deviation of the holdout forecast errors and z comes from the service level. The reorder point is forecast demand over the lead time plus safety stock. The suggested order tops stock up to cover lead time plus one order cycle.</p>
+    <pre id="howcode" aria-label="The Holt-Winters function this page runs"><code id="code"></code></pre>
+    <p class="fine">This is the function the page is running, printed from the live code.</p>
+  </section>
+
+  <section id="shows" aria-labelledby="what-h">
+    <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/demand-forecast/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p>I can take raw sales data from messy rows to a stocking decision: clean it with stated rules, forecast it with a method I understand well enough to write myself, and judge it against a simple baseline on data the model has not seen. Where the baseline wins on a SKU, the table says so. The data is generated, so the numbers show the method working, not a result from any real business.</p>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
+
+<script src="/projects/demand-forecast/demo.js"></script>
+</body>
+</html>

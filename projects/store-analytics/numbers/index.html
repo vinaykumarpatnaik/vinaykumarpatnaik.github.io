@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results from this run, Store performance analytics — Vinay Kumar Patnaik</title>
+<meta name="description" content="An interactive retail dashboard over a generated year of store transactions, with a difference-in-differences analysis that measures the lift of a promotion and checks it against the known answer.">
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://vinaykumarpatnaik.com/projects/store-analytics/">
+<link rel="icon" href="/images/avatar.png">
+<link rel="stylesheet" href="/projects/shared.css">
+<style>
+  /* chart mark colours: one blue and one orange series, checked for colour-blind separation on both surfaces */
+  :root{--s1:#2a78d6;--s2:#eb6834;--grid:var(--hair);--band:rgba(0,0,0,.06)}
+  @media (prefers-color-scheme:dark){:root{--s1:#3987e5;--s2:#d95926;--band:rgba(255,255,255,.09)}}
+
+  .stack{display:grid;gap:16px}
+  .panel > h3{margin-bottom:4px}
+  .panel .hint{font-size:14px;color:var(--muted);max-width:70ch}
+  .controls label{flex:1 1 150px}
+  .controls select{width:100%}
+  .controls .seed{flex:0 1 120px}
+  .controls .seed input{width:100%}
+  .controls .btn{flex:0 0 auto}
+  .controls + .controls{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+  .status{font-size:14px;color:var(--muted);margin-top:12px}
+
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media (min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:420px){.kpi{padding:14px}.kpi .v{font-size:24px}}
+  .kpi{background:var(--surface);border-radius:16px;padding:18px}
+  .kpi .l{font-size:14px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:4px;white-space:nowrap}
+  .kpi .d{font-size:13px;color:var(--body);margin-top:6px;font-variant-numeric:tabular-nums}
+  .kpi .d .ic{font-size:11px;margin-right:4px}
+  .kpi .d .up{color:var(--good)} .kpi .d .down{color:var(--bad)} .kpi .d .flat{color:var(--muted)}
+
+  .two{display:grid;gap:16px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:3fr 2fr}}
+  .chart-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin-bottom:10px}
+  .chart-head label{flex:0 1 220px}
+  .chart-head select{width:100%}
+  .chart{position:relative;margin-top:8px;border-radius:10px}
+  .chart svg{display:block;width:100%;overflow:visible}
+  .chart text{font-family:var(--font);font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+  .chart text.strong{fill:var(--ink);font-weight:600}
+  .chart text.val{fill:var(--body)}
+  .chart .gridline{stroke:var(--grid);stroke-width:1}
+  .chart .band{fill:var(--band)}
+  .chart .cross{stroke:var(--muted);stroke-width:1}
+  .chart .dot{stroke:var(--surface);stroke-width:2}
+  .chart .barmark{fill:var(--s1)}
+  .chart .row.dim .barmark{opacity:.45}
+  .chart .row:hover .barmark,.chart .row.on .barmark{filter:brightness(1.15)}
+  .tip{position:absolute;pointer-events:none;z-index:2;background:var(--surface);color:var(--ink);border:1px solid var(--hair);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.14);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tip[hidden]{display:none}
+  .tip .t{color:var(--muted);font-size:12px}
+  .tip .r{display:flex;align-items:center;gap:6px}
+  .tip .r b{font-weight:700}
+  .tip .r span{color:var(--muted)}
+  .key{display:inline-block;width:14px;height:0;border-top:2px solid var(--s1);border-radius:2px;flex:none}
+  .key.k2{border-color:var(--s2)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--body);margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .readout{font-size:14px;color:var(--muted);margin-top:8px;min-height:21px;font-variant-numeric:tabular-nums}
+  details{margin-top:10px;font-size:14px}
+  summary{cursor:pointer;color:var(--link);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+  details .scroll{max-height:260px;overflow:auto;margin-top:4px}
+
+  .st-row{display:grid;grid-template-columns:104px 1fr 56px;gap:10px;align-items:center;min-height:36px;font-size:15px;color:var(--body)}
+  .st-row .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-row .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+  .st-row.dim{opacity:.5}
+  .st-row .bar > i{background:var(--s1);border-radius:0 980px 980px 0}
+
+  th button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  th button:hover{color:var(--ink)}
+  th[aria-sort=ascending] button,th[aria-sort=descending] button{color:var(--ink)}
+  th .arr{font-size:10px;width:10px;display:inline-block}
+  tr.sel td{color:var(--ink);font-weight:600}
+  td .tag{margin-left:6px}
+  td.name{white-space:nowrap}
+  #store-table th,#store-table td{padding-inline:8px}
+  #did-table td,#did-table th{padding-inline:6px}
+  #did-table th[scope=row]{white-space:nowrap;font-size:inherit;font-weight:400;color:var(--body);padding:10px 6px}
+
+  .did-grid{display:grid;gap:22px;grid-template-columns:1fr;margin-top:14px}
+  @media (min-width:820px){.did-grid{grid-template-columns:1fr 1fr}}
+  .did-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}
+  .did-num{background:var(--field);border-radius:14px;padding:14px}
+  .did-num .v{font-size:24px;font-weight:800;letter-spacing:-0.03em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .did-num .l{font-size:13px;color:var(--muted);margin-top:2px}
+  .did-num .x{font-size:13px;color:var(--body);margin-top:4px;font-variant-numeric:tabular-nums}
+  .conclusion{font-size:17px;color:var(--ink);font-weight:600;margin-top:16px;max-width:70ch}
+  tr.total td{color:var(--ink);font-weight:700;border-bottom:0}
+  .metric .v.name{font-size:clamp(22px,2.8vw,28px);white-space:normal;line-height:1.1;letter-spacing:-0.03em}
+  .metric .l{font-variant-numeric:tabular-nums}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+<script src="/projects/links.js" defer></script>
+</head>
+<body>
+<nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
+
+<header class="head wrap">
+  <p class="kind">Retail analytics</p>
+  <h1>Store performance analytics</h1>
+  <p class="sub">I built a dashboard over a year of weekly store data, with one real analysis: how much a promotion lifted sales, measured with difference-in-differences.</p>
+  <p class="note">Personal project, built on my own time. It is not affiliated with, endorsed by or based on the code or data of any employer. Everything runs in your browser on sample data generated from a seeded random number generator, and all stores, products and figures are invented.</p>
+</header>
+
+<main>
+<section id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+    <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="/projects/store-analytics/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p>Pick a slice of the business. Every number, chart and table below recalculates from the same rows.</p>
+    <div class="stack">
+
+      <div class="panel">
+        <div class="controls" role="group" aria-label="Filters">
+          <label>Period
+            <select id="f-period">
+              <option value="full">Full year</option>
+              <option value="last13">Last 13 weeks</option>
+              <option value="q1">Quarter 1 (weeks 1 to 13)</option>
+              <option value="q2">Quarter 2 (weeks 14 to 26)</option>
+              <option value="q3">Quarter 3 (weeks 27 to 39)</option>
+              <option value="q4">Quarter 4 (weeks 40 to 52)</option>
+            </select>
+          </label>
+          <label>Region <select id="f-region"></select></label>
+          <label>Store <select id="f-store"></select></label>
+          <label>Category <select id="f-cat"></select></label>
+        </div>
+        <div class="controls" role="group" aria-label="Sample data">
+          <label class="seed">Data seed <input type="number" id="seed" min="1" max="999999" step="1" value="2026" inputmode="numeric"></label>
+          <button class="btn btn-primary" id="run" type="button">Generate data again</button>
+          <button class="btn btn-ghost" id="reset" type="button">Reset to defaults</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="kpis" id="kpis" aria-live="polite" aria-label="Key figures for the selected slice"></div>
+
+      <div class="panel">
+        <h3 id="line-title">Weekly net sales</h3>
+        <p class="hint" id="line-sub"></p>
+        <div class="chart" id="line-chart" tabindex="0" role="group" aria-describedby="line-help"></div>
+        <p class="readout" id="line-readout" aria-live="polite"></p>
+        <p class="sr" id="line-help">Use the left and right arrow keys to read the value for each week.</p>
+        <details><summary>Show weekly values as a table</summary><div class="scroll"><table id="line-table"></table></div></details>
+      </div>
+
+      <div class="two">
+        <div class="panel">
+          <div class="chart-head">
+            <div><h3>Store ranking</h3><p class="hint" id="rank-sub"></p></div>
+            <label>Rank stores by <select id="f-kpi"></select></label>
+          </div>
+          <div class="chart" id="rank-chart" role="img"></div>
+        </div>
+        <div class="panel">
+          <h3>Sell-through by category</h3>
+          <p class="hint" id="st-sub"></p>
+          <div id="st-bars" aria-live="polite" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Store table</h3>
+        <p class="hint" id="table-sub"></p>
+        <div class="scroll" style="margin-top:8px"><table id="store-table" aria-live="polite"></table></div>
+      </div>
+
+      <div class="panel" id="promo-panel">
+        <h3>Promotion analysis</h3>
+        <p class="hint" id="promo-sub"></p>
+        <p class="conclusion" id="promo-conclusion" aria-live="polite"></p>
+        <div class="did-nums" id="did-nums"></div>
+        <div class="did-grid">
+          <div>
+            <p class="hint" id="did-chart-sub"></p>
+            <div class="legend" aria-hidden="true"><span><i class="key"></i>Promo stores</span><span><i class="key k2"></i>Control stores</span></div>
+            <div class="chart" id="did-chart" tabindex="0" role="group" aria-describedby="line-help"></div>
+            <p class="readout" id="did-readout" aria-live="polite"></p>
+          </div>
+          <div>
+            <p class="hint" id="did-table-sub"></p>
+            <div class="scroll" style="margin-top:8px"><table id="did-table"></table></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="numbers" aria-labelledby="res-h">
+  <div class="wrap">
+    <div class="titled"><h2 id="res-h" tabindex="-1" autofocus>Results from this run</h2><a class="here" href="/projects/store-analytics/numbers/" aria-label="Link to Results from this run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p>These come from the data generated above. The same seed always gives the same numbers.</p>
+    <div class="metrics" id="metrics" aria-live="polite">
+      <div class="metric"><div class="v" id="m-rows"></div><div class="l">Rows analysed (store × category × week)</div></div>
+      <div class="metric"><div class="v" id="m-lift"></div><div class="l" id="m-lift-l"></div></div>
+      <div class="metric"><div class="v" id="m-true"></div><div class="l">True lift built into the data</div></div>
+      <div class="metric"><div class="v name" id="m-best"></div><div class="l" id="m-best-l"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/store-analytics/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p>The demo starts by generating the data. A seeded generator creates 12 stores in 4 regions and 5 categories, then writes one row per store, category and week with traffic, transactions, units, net sales, opening inventory and receipts. I gave the data the shape real store data has: stores of different sizes, a seasonal curve for each category, a holiday peak, and random noise on top.</p>
+    <p>Each headline figure is a ratio of sums over the filtered rows, not an average of averages. Conversion is transactions divided by traffic. Sell-through is units sold divided by opening inventory plus receipts. Weeks of supply is closing inventory divided by average weekly units. The change under each figure compares against the period of the same length just before.</p>
+    <p>One category gets a four-week promotion in half the stores. I paired stores by size and put one of each pair in the promotion, so the two groups are comparable. The promotion raises units by a fixed amount that the analysis is not told. Difference-in-differences then takes the change in the promo stores and subtracts the change in the control stores over the same weeks. That removes the seasonal movement both groups share and leaves the effect of the promotion.</p>
+    <p>For the interval I resample stores with replacement inside each group, recompute the estimate each time, and take the middle 95% of the results. The resampling uses the same seed, so it is reproducible. This is the function the page runs:</p>
+    <pre><code id="code"></code></pre>
+  </div>
+</section>
+
+<section id="shows" aria-labelledby="what-h">
+  <div class="wrap">
+    <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/store-analytics/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p>I can take raw store rows and turn them into the figures a retail team uses to decide things: which stores convert, where stock is sitting too long, and whether a promotion paid for itself. I also check my own method. The data has a known answer built in, so the page shows whether the analysis finds it instead of asking you to trust it.</p>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
+
+<script src="/projects/store-analytics/demo.js"></script>
+</body>
+</html>

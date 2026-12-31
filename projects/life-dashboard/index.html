@@ -9,10 +9,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://vinaykumarpatnaik.com/projects/life-dashboard/">
-<link rel="icon" href="../../images/avatar.png">
-<link rel="preload" href="../fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../shared.css">
-<link rel="stylesheet" href="../apps.css">
+<link rel="icon" href="/images/avatar.png">
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/projects/shared.css">
+<link rel="stylesheet" href="/projects/apps.css">
 </head>
 <body>
 <nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
@@ -27,20 +27,20 @@
 <main>
 <section id="demo" aria-labelledby="demo-h">
   <div class="wrap">
-    <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="#demo" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="/projects/life-dashboard/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
     <p>Tick the last task and watch the score and the boat rise. Goals, Money, Wheel and Year are the other pages. On Year, “How it moves” charts steps, sleep and weight.</p>
   </div>
   <div class="frame-wrap">
-    <iframe class="frame" name="demo-frame" src="app/" title="Life dashboard, live demo" loading="lazy"></iframe>
+    <iframe class="frame" name="demo-frame" src="/projects/life-dashboard/app/" title="Life dashboard, live demo" loading="lazy"></iframe>
     <div class="frame-row">
       <p>Always opens on the same sample day, a Tuesday in May.</p>
-      <a class="btn btn-primary" href="app/">Open the demo full screen</a>
+      <a class="btn btn-primary" href="/projects/life-dashboard/app/">Open the demo full screen</a>
     </div>
   </div>
 </section>
 
 <section id="numbers" class="wrap" aria-labelledby="res-h">
-  <div class="titled"><h2 id="res-h">The sample day in numbers</h2><a class="here" href="#numbers" aria-label="Link to The sample day in numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="res-h">The sample day in numbers</h2><a class="here" href="/projects/life-dashboard/numbers/" aria-label="Link to The sample day in numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>Worked out by the demo from its made-up data.</p>
   <div class="metrics mt">
     <div class="metric"><div class="v">70</div><div class="l">Day score out of 100, with one task left</div></div>
@@ -51,7 +51,7 @@
 </section>
 
 <section id="how" class="wrap" aria-labelledby="how-h">
-  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="#how" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/life-dashboard/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>The day score has five parts: top three tasks and habits count for 30 points each, sleep and movement for 15 each, and water for 10. Each part earns its points in proportion to its goal, so a half-done day scores about half. Steps, weight, protein, calories and resting heart rate are kept and charted, but they never change the score.</p>
   <p>Safe to spend is income, less every bill for the month whether it is paid yet or not, less planned savings, less what is already spent, divided by the days left. Money is counted in whole cents, so nothing is lost to rounding. This is the function that does it:</p>
   <pre class="mt"><code>export function monthSummary(state, ym, today) {
@@ -75,13 +75,13 @@
 </section>
 
 <section id="iphone" class="wrap" aria-labelledby="phone-h">
-  <div class="titled"><h2 id="phone-h">Numbers from an iPhone</h2><a class="here" href="#iphone" aria-label="Link to Numbers from an iPhone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="phone-h">Numbers from an iPhone</h2><a class="here" href="/projects/life-dashboard/iphone/" aria-label="Link to Numbers from an iPhone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>In the full version, Apple Health numbers can come straight from the person’s own iPhone, with no other health service in between. They fill empty places and never replace what someone typed. The server side is live and tested; my iPhone app is in progress and has not run on a real phone yet.</p>
-  <p><a href="../health-connector/">See how the connector works</a></p>
+  <p><a href="/projects/health-connector/">See how the connector works</a></p>
 </section>
 
 <section id="shows" class="wrap" aria-labelledby="what-h">
-  <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="#shows" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/life-dashboard/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>I like tools that answer one question quickly and show how they got there. The full version is private, and each person in it has a database of their own. It carries habits and bills from one year into the next, keeps several devices in step, works offline, and records every change with its old value, so anything can be put back. This page leaves out the server on purpose: a public demo should have nothing to protect.</p>
 </section>
 </main>

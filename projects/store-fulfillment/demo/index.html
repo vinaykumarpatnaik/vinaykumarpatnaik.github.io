@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo, Store and omnichannel fulfillment — Vinay Kumar Patnaik</title>
+<meta name="description" content="A live demo of store and omnichannel fulfillment: stores fulfilling online orders through pickup in store, same-day delivery, ship from store and ship to store, with the warehouse as backup. Runs on generated sample data in your browser.">
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://vinaykumarpatnaik.com/projects/store-fulfillment/">
+<link rel="icon" href="/images/avatar.png">
+<link rel="stylesheet" href="/projects/shared.css">
+<style>
+  .stack{display:grid;gap:16px}
+  .controls label{flex:1 1 150px}
+  .controls label.narrow{flex:0 1 120px}
+  .controls input[type=range]{width:100%}
+  .controls input[type=number],.controls select{width:100%}
+  .controls output{color:var(--ink);font-variant-numeric:tabular-nums}
+  .status{font-size:15px;color:var(--body);margin-top:16px;max-width:none}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+  @media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+  .plane{display:block;width:100%;height:auto;background:var(--field);border-radius:14px;cursor:pointer;touch-action:manipulation}
+  .plane text{font-family:var(--font);font-size:10.5px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--field);stroke-width:3px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+  @media (max-width:560px){.plane text{font-size:13px}}
+  .m{stroke-width:1.4}
+  .m-pickup{fill:var(--good);stroke:var(--good)}
+  .m-sameday{fill:var(--link);stroke:var(--link)}
+  .m-shipFromStore{fill:var(--warn);stroke:var(--warn)}
+  .m-shipToStore{fill:none;stroke:var(--good)}
+  .m-warehouse{fill:var(--muted);stroke:var(--muted)}
+  .m-split{fill:none;stroke:var(--ink)}
+  .m-backorder{fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round}
+  .dots .m{opacity:.9}
+  .node{fill:var(--surface);stroke:var(--ink);stroke-width:2.2}
+  .node-wh{fill:var(--ink);stroke:var(--ink)}
+  .sel-ring{fill:none;stroke:var(--ink);stroke-width:2}
+  .sel-line{stroke:var(--ink);stroke-width:1.6;fill:none}
+  .sel-dash{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .sel-radius{stroke:var(--link);stroke-width:1.2;stroke-dasharray:5 5;fill:none}
+  .try-mark{fill:none;stroke:var(--cta);stroke-width:2.2}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;margin-top:12px;font-size:13px;color:var(--body)}
+  .legend li{display:inline-flex;align-items:center;gap:6px}
+  .legend svg{width:16px;height:16px;flex:none}
+  .hint{font-size:14px;color:var(--muted);margin-top:8px}
+  .why h3{margin-bottom:6px}
+  .why .decision{color:var(--ink);font-weight:600}
+  .why ul{margin:8px 0 0 18px;color:var(--body);font-size:15px}
+  .why table{font-size:13.5px;margin-top:12px}
+  .why td,.why th{padding:7px 5px}
+  .why td:first-child,.why th:first-child{padding-left:0}
+  .why td:last-child,.why th:last-child{padding-right:0}
+  .why td:first-child{min-width:130px}
+  .why tr.win td{color:var(--ink);font-weight:600}
+  .why .small{font-size:14px;color:var(--muted);margin-top:10px}
+  .rowbtn{font:inherit;font-weight:600;color:var(--link);background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;padding:0 6px;text-align:left;white-space:nowrap}
+  .rowbtn:hover{text-decoration:underline}
+  tr.sel td{background:var(--tag)}
+  .orders td{padding-block:2px}
+  .pager{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--muted)}
+  .pager .btn{padding:0 16px}
+  .tablehead{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;justify-content:space-between;margin-bottom:10px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .nodes th.num{white-space:normal;vertical-align:bottom}
+  .nodes td:first-child{white-space:nowrap}
+  @media (max-width:560px){.nodes td,.nodes th{padding-inline:4px}}
+  @media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+  .metric .v{font-size:clamp(28px,3.6vw,38px)}
+  .controls label.wide{flex:1 1 220px}
+  .metric .v small{font-size:.5em;letter-spacing:-.01em;font-weight:700}
+  .metric .l b{color:var(--body);font-weight:600}
+  td .bar{min-width:60px}
+  .mt{margin-top:16px}
+  p + .mt{margin-top:20px}
+  h3 + p{margin-top:6px}
+  /* five tiles on a tablet: three, then two, with no gap left over */
+  @media (min-width:560px) and (max-width:911px){#metrics{grid-template-columns:repeat(6,minmax(0,1fr))}#metrics > *{grid-column:span 2}#metrics > :nth-child(n+4){grid-column:span 3}}
+</style>
+<script src="/projects/links.js" defer></script>
+</head>
+<body>
+<nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
+
+<header class="head wrap">
+  <p class="kind">Retail engineering</p>
+  <h1>Store and omnichannel fulfillment</h1>
+  <p class="sub">I built this to show how stores can fulfill online orders, not just serve walk-in customers. Each order is fulfilled the best way the stores can manage: picked up in store, delivered same day from a nearby store, shipped from a store or shipped to a store, with the warehouse as backup.</p>
+  <p class="note">Personal project, built on my own time. It is not affiliated with, endorsed by or based on the code or data of any employer. Everything runs in your browser on sample data generated from a seeded random number generator, and all stores, products and figures are invented.</p>
+</header>
+
+<main>
+<section id="demo" class="wrap" aria-labelledby="demo-h">
+  <div class="titled"><h2 id="demo-h" tabindex="-1" autofocus>Live demo</h2><a class="here" href="/projects/store-fulfillment/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>The page generates a region with <span id="n-stores">ten</span> stores, one warehouse and <span id="n-orders">400</span> orders, then decides how every order is fulfilled. Move a slider and the whole day is planned again.</p>
+
+  <div class="stack mt">
+    <div class="panel">
+      <form class="controls" id="controls">
+        <label>Distance weight <output id="o-wd"></output>
+          <input type="range" id="w-dist" min="0" max="10" step="1" value="5"></label>
+        <label>Balance load weight <output id="o-wl"></output>
+          <input type="range" id="w-load" min="0" max="10" step="1" value="3"></label>
+        <label>Protect stock weight <output id="o-ws"></output>
+          <input type="range" id="w-stock" min="0" max="10" step="1" value="3"></label>
+        <label>Same-day radius <output id="o-r"></output>
+          <input type="range" id="radius" min="5" max="40" step="1" value="18"></label>
+        <label class="narrow">Seed
+          <input type="number" id="seed" min="1" max="999999" step="1" value="2026"></label>
+        <button type="button" class="btn btn-primary" id="run">Fulfill orders again</button>
+      </form>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="panel">
+      <div class="stage">
+        <div>
+          <h3 id="plane-h">The region</h3>
+          <p class="hint" id="plane-d">Each small mark is an order at the customer's address. Rings are stores, and a bigger ring means more picking capacity left. The filled square is the warehouse. Tap an order to see why it was fulfilled that way.</p>
+          <svg class="plane mt" id="plane" viewBox="0 0 400 400" role="img" aria-labelledby="plane-h plane-d"></svg>
+          <ul class="legend" id="legend" aria-label="Legend: order marks by fulfilment method"></ul>
+        </div>
+        <div class="why" id="why" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tablehead">
+        <h3>Orders</h3>
+        <label>Show
+          <select id="filter"></select></label>
+      </div>
+      <div class="scroll">
+        <table class="orders">
+          <thead><tr><th>Order</th><th>Asked for</th><th class="num">Lines</th><th>Fulfilled as</th><th>From</th><th class="num">Distance</th></tr></thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="btn btn-ghost" id="prev">Previous</button>
+        <button type="button" class="btn btn-ghost" id="next">Next</button>
+        <span id="page-info" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Try one order</h3>
+      <p>Fulfill one order of your own against start-of-day stock, using the weights above. The blue ring on the plane marks where the customer is.</p>
+      <form class="controls mt" id="try">
+        <label>Product
+          <select id="t-sku"></select></label>
+        <label class="narrow">Quantity
+          <select id="t-qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>Method
+          <select id="t-method">
+            <option value="sameday">Same-day delivery</option>
+            <option value="pickup">Pickup at a store</option>
+            <option value="standard">Standard delivery</option>
+          </select></label>
+        <label>Pickup store
+          <select id="t-store"></select></label>
+        <label class="wide">Customer position, east <output id="o-tx"></output>
+          <input type="range" id="t-x" min="0" max="100" step="1" value="40"></label>
+        <label class="wide">Customer position, north <output id="o-ty"></output>
+          <input type="range" id="t-y" min="0" max="100" step="1" value="55"></label>
+      </form>
+      <div class="why mt" id="try-why" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="numbers" class="wrap" aria-labelledby="res-h">
+  <div class="titled"><h2 id="res-h">Results from this run</h2><a class="here" href="/projects/store-fulfillment/numbers/" aria-label="Link to Results from this run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>I compare against a baseline that ships every order from the warehouse and backorders any line the warehouse does not have. Both runs use the same orders and the same starting stock.</p>
+  <div class="metrics mt" id="metrics" aria-live="polite"></div>
+
+  <div class="two mt">
+    <div class="panel">
+      <h3>Orders by fulfilment method</h3>
+      <div class="scroll mt">
+        <table>
+          <thead><tr><th>Method</th><th class="num">Orders</th><th class="num">Share</th><th><span class="sr">&nbsp;</span></th></tr></thead>
+          <tbody id="method-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Stores after the run</h3>
+      <div class="scroll mt">
+        <table class="nodes">
+          <thead><tr><th>Node</th><th class="num">Orders picked</th><th class="num">Capacity</th><th class="num">Sellable units left</th></tr></thead>
+          <tbody id="node-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="wrap" aria-labelledby="how-h">
+  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/store-fulfillment/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Every store and the warehouse holds stock for <span id="n-skus">25</span> products, a safety-stock level and a daily picking capacity. What a node can promise is its available-to-promise quantity: on hand, minus units already reserved, minus safety stock.</p>
+  <p>For each order I build every way of assigning its lines to nodes that pass the hard checks: enough available-to-promise stock and picking capacity left. A plan counts as pickup today only if the chosen store has every line, and as same day only if one store inside the radius has every line.</p>
+  <p>Each plan gets a cost. Distance, how full the node would be, and how much of its sellable stock the order would use are weighted by the sliders. A split adds <span id="c-split"></span> points per extra parcel and a missed pickup or same-day promise adds <span id="c-promise"></span>. The cheapest plan wins and its stock is reserved before the next order is planned.</p>
+  <p>The fallbacks come out of the same scoring. If the pickup store is short, the order ships to that store from another node. If no single node has every line, the split penalty keeps the number of parcels low. Lines nobody can supply are backordered. This is the function that scores and picks, printed from the code running on this page:</p>
+  <pre class="mt"><code id="excerpt"></code></pre>
+</section>
+
+<section id="shows" class="wrap" aria-labelledby="what-h">
+  <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/store-fulfillment/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Online demand and store inventory are usually planned apart. This demo shows how I think about joining them: treat every store as a small fulfilment node, be strict about what each one can really promise, and make the trade-offs between speed, cost and store workload explicit and adjustable. It is a simplified model I wrote to explain the idea, with no connection to any employer's systems.</p>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
+
+<script src="/projects/store-fulfillment/demo.js"></script>
+</body>
+</html>

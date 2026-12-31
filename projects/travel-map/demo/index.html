@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo, A year of travel, on a map — Vinay Kumar Patnaik</title>
+<meta name="description" content="An animated map of a year of travel, with a distance counter, trips and a year-end summary, drawn in the browser. A live demo on a made-up year, with room for a trip of your own.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://vinaykumarpatnaik.com/projects/travel-map/">
+<link rel="icon" href="/images/avatar.png">
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/projects/shared.css">
+<link rel="stylesheet" href="/projects/apps.css">
+</head>
+<body>
+<nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
+
+<header class="head wrap">
+  <p class="kind">Personal app</p>
+  <h1>A year of travel, on a map</h1>
+  <p class="sub">Google Maps can export everywhere you went in a year as one large file. I built a page that turns that file into an animated map, without the file leaving the browser.</p>
+  <p class="note">Personal project, built on my own time and not connected with Google. The demo plays an invented year for a person who does not exist. Nothing is uploaded, a trip you add is gone when you reload, and nothing is saved unless you press save.</p>
+</header>
+
+<main>
+<section id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+    <div class="titled"><h2 id="demo-h" tabindex="-1" autofocus>Live demo</h2><a class="here" href="/projects/travel-map/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p>Press play and the year draws itself. Drag the line to move through it, or pick a trip from the list below the map. You can also add a trip of your own, and it is drawn on a separate map.</p>
+  </div>
+  <div class="frame-wrap">
+    <iframe class="frame" name="demo-frame" src="/projects/travel-map/app/" title="A year of travel, on a map, live demo" loading="lazy"></iframe>
+    <div class="frame-row">
+      <p>The map data is stored with the page, so no map service is asked for anything.</p>
+      <a class="btn btn-primary" href="/projects/travel-map/app/">Open the demo full screen</a>
+    </div>
+  </div>
+</section>
+
+<section id="numbers" class="wrap" aria-labelledby="res-h">
+  <div class="titled"><h2 id="res-h">The made-up year in numbers</h2><a class="here" href="/projects/travel-map/numbers/" aria-label="Link to The made-up year in numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Worked out by the page. The sample always uses the current year, so the miles shift slightly from one year to the next.</p>
+  <div class="metrics mt">
+    <div class="metric"><div class="v">48,000+</div><div class="l">Miles in all</div></div>
+    <div class="metric"><div class="v">8</div><div class="l">Trips found on its own</div></div>
+    <div class="metric"><div class="v">7</div><div class="l">Countries</div></div>
+    <div class="metric"><div class="v">1.9</div><div class="l">Times around the Earth</div></div>
+  </div>
+</section>
+
+<section id="how" class="wrap" aria-labelledby="how-h">
+  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/travel-map/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Home is the place with the most hours in it. A trip is any time more than 50 miles from there for at least an hour, until you are back. Nothing is labelled by hand.</p>
+  <p>The home area is hidden before anything is drawn. Points inside a circle become one spot, and the circle is moved off centre at random, so its middle is not the front door. Only the masked points reach the page.</p>
+  <p>The full version opens a real export and can keep added trips in the browser. I left that out here, because a portfolio is no place to ask for anyone’s location history. Distances use this function:</p>
+  <pre class="mt"><code>export function distanceKm(lat1, lng1, lat2, lng2) {
+  const a = Math.sin((lat2 - lat1) * RAD / 2) ** 2 +
+    Math.cos(lat1 * RAD) * Math.cos(lat2 * RAD) * Math.sin((lng2 - lng1) * RAD / 2) ** 2;
+  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(a)));
+}</code></pre>
+</section>
+
+<section id="shows" class="wrap" aria-labelledby="what-h">
+  <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/travel-map/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Location history is some of the most private data a person has. This shows how I handle that: do the work where the data already is, hide what should be hidden first, and say plainly what is still visible.</p>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
+</body>
+</html>

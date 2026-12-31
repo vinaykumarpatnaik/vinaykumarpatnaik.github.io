@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Concurrent price upload — Vinay Kumar Patnaik</title>
 <meta name="description" content="A live demo that uploads price files for 12 markets to a simulated pricing API, comparing a sequential uploader with a worker pool bounded by a semaphore.">
-<link rel="preload" href="../fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://vinaykumarpatnaik.com/projects/price-upload/">
-<link rel="icon" href="../../images/avatar.png">
-<link rel="stylesheet" href="../shared.css">
+<link rel="icon" href="/images/avatar.png">
+<link rel="stylesheet" href="/projects/shared.css">
 <style>
   .controls label{flex:1 1 150px}
   .controls label.wide{flex:2 1 240px}
@@ -78,7 +78,7 @@
     .board td.st{font-size:13px}
   }
 </style>
-<script src="../links.js" defer></script>
+<script src="/projects/links.js" defer></script>
 </head>
 <body>
 <nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
@@ -92,7 +92,7 @@
 
 <main>
 <section class="wrap" id="demo" aria-labelledby="demo-h">
-  <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="#demo" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="/projects/price-upload/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <div class="panel">
     <form class="controls" id="controls">
       <label class="wide" for="permits">Global permits: <output id="permitsOut" for="permits"></output>
@@ -159,7 +159,7 @@
 </section>
 
 <section class="wrap" id="how" aria-labelledby="how-h">
-  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="#how" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/price-upload/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>Each market has a queue of price batches of up to <span id="hBatch"></span> SKUs. The sequential uploader sends one batch, waits for the response, then sends the next. The concurrent uploader starts a few workers per market. Every worker must take a permit from one shared semaphore before it calls the API, and gives it back when the call ends.</p>
   <p>I use a semaphore instead of firing every request at once with <code>Promise.all</code> because a pricing API has rate limits. Unbounded requests turn into a wall of 429 responses and timeouts. A fixed number of permits gives back-pressure: when the API slows down, permits come back slower, and the uploader slows down with it. Waiters are served first in, first out, so no worker is skipped.</p>
   <p>The per-market limit is the number of workers each market gets. Without it, the market with the most batches could hold most of the permits and the small markets would wait behind it. With it, the big market finishes last but never blocks the others.</p>
@@ -168,13 +168,13 @@
 </section>
 
 <section class="wrap" id="shows" aria-labelledby="shows-h">
-  <div class="titled"><h2 id="shows-h">What this shows</h2><a class="here" href="#shows" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="shows-h">What this shows</h2><a class="here" href="/projects/price-upload/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>I can take a slow, one-at-a-time integration and make it concurrent without overloading the system on the other side: bounded concurrency, fairness between markets, and retries that respect rate limits. It is a general pattern I wrote from scratch to explain the idea, with no connection to any employer's systems.</p>
 </section>
 </main>
 
 <footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
 
-<script src="demo.js"></script>
+<script src="/projects/price-upload/demo.js"></script>
 </body>
 </html>

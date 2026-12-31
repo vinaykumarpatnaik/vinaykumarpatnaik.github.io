@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demand forecasting and replenishment — Vinay Kumar Patnaik</title>
 <meta name="description" content="A live demo that cleans raw weekly sales data, forecasts demand per SKU with Holt-Winters written from scratch, scores it on a holdout against a seasonal-naive baseline, and turns the forecast into a reorder point.">
-<link rel="preload" href="../fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://vinaykumarpatnaik.com/projects/demand-forecast/">
-<link rel="icon" href="../../images/avatar.png">
-<link rel="stylesheet" href="../shared.css">
+<link rel="icon" href="/images/avatar.png">
+<link rel="stylesheet" href="/projects/shared.css">
 <style>
   /* Chart series colours. Blue and orange were checked for colour-blind separation
      and 3:1 contrast on both the light and the dark panel surface. */
@@ -100,7 +100,7 @@
   @media (min-width:560px) and (max-width:911px){#metrics{grid-template-columns:repeat(6,minmax(0,1fr))}#metrics > *{grid-column:span 2}#metrics > :nth-child(n+4){grid-column:span 3}}
   #howcode{max-height:none}
 </style>
-<script src="../links.js" defer></script>
+<script src="/projects/links.js" defer></script>
 </head>
 <body>
 <nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
@@ -114,7 +114,7 @@
 
 <main class="wrap">
   <section id="demo" aria-labelledby="demo-h">
-    <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="#demo" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="/projects/demand-forecast/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
     <div class="stack">
 
       <div class="panel">
@@ -238,7 +238,7 @@
   </section>
 
   <section id="how" aria-labelledby="how-h">
-    <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="#how" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/demand-forecast/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
     <p>The demo generates 40 products with 156 weeks of unit sales each. Every SKU has its own level, trend, yearly season, promo spikes and noise, and a few are slow sellers with many zero weeks. Then it breaks the data on purpose: duplicated rows, missing weeks, negative quantities and a few extreme values. The pipeline removes duplicates, fills gaps, flips sign errors and caps outliers. Every cleaning rule only looks backwards in time or stays inside its own side of the train and holdout split, so nothing from the holdout leaks into training.</p>
     <p>I use additive Holt-Winters with a 52-week season. It keeps three numbers up to date each week: the level, the trend, and a seasonal offset for that week of the year. Three weights control how fast each one reacts. I pick the weights per SKU with a small grid search: fit on weeks 1 to 104, forecast weeks 105 to 130, keep the weights with the lowest error. The last 26 weeks play no part in that choice. The grid is kept small and slow-moving on purpose, because one validation slice is easy to overfit.</p>
     <p>Scoring on a holdout matters because a model always looks good on the data it was fitted to. The baseline is seasonal naive, which repeats the same week from last year. It is hard to beat on seasonal retail data, so it is the right thing to compare against. I use WAPE, total absolute error divided by total units, instead of MAPE. MAPE divides by each week's actual, so it breaks on zero weeks and lets slow sellers with tiny volumes dominate the average. WAPE stays defined and weights errors by the units that matter. Holdout weeks that had to be imputed are left out of the score.</p>
@@ -248,13 +248,13 @@
   </section>
 
   <section id="shows" aria-labelledby="what-h">
-    <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="#shows" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/demand-forecast/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
     <p>I can take raw sales data from messy rows to a stocking decision: clean it with stated rules, forecast it with a method I understand well enough to write myself, and judge it against a simple baseline on data the model has not seen. Where the baseline wins on a SKU, the table says so. The data is generated, so the numbers show the method working, not a result from any real business.</p>
   </section>
 </main>
 
 <footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
 
-<script src="demo.js"></script>
+<script src="/projects/demand-forecast/demo.js"></script>
 </body>
 </html>

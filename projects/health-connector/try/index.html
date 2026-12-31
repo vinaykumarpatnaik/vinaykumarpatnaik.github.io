@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the rule it follows, iPhone health connector — Vinay Kumar Patnaik</title>
+<meta name="description" content="A connector that brings Apple Health numbers from an iPhone straight to a personal dashboard: two locks, one database per person, and nothing a person typed is ever replaced.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://vinaykumarpatnaik.com/projects/health-connector/">
+<link rel="icon" href="/images/avatar.png">
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/projects/shared.css">
+<link rel="stylesheet" href="/projects/health-connector/connector.css">
+<script src="/projects/health-connector/connector.js" defer></script>
+<script src="/projects/links.js" defer></script>
+</head>
+<body>
+<nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
+
+<header class="head wrap">
+  <p class="kind">Personal app</p>
+  <h1>From my iPhone, straight to my dashboard.</h1>
+  <p class="sub">Apple Health already counts steps, sleep and weight. I wanted those numbers on my own dashboard without giving them to another health service, so I am building the whole way there myself.</p>
+  <p class="note">Personal project, built on my own time and not connected with Apple. The server side is live and tested. My iPhone app is in progress and has not run on a real phone yet. Every number in the example below is made up.</p>
+</header>
+
+<main>
+<section id="route" class="wrap" aria-labelledby="way-h">
+  <div class="titled"><h2 id="way-h">The way a number travels</h2><a class="here" href="/projects/health-connector/route/" aria-label="Link to The way a number travels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>One message carries one day. It passes two locks, lands in one person’s database, and shows on every screen that person has open.</p>
+  <ol class="route">
+    <li class="stop">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 5h16a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM21 37h6M24 27l-5-5a3.5 3.5 0 0 1 5-4.5 3.5 3.5 0 0 1 5 4.5z"/></svg>
+      <div><h3>iPhone</h3><p>My own app reads the day from Apple Health and sends it.</p></div>
+    </li>
+    <li class="server">
+      <ol>
+        <li class="stop">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 21h24a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V24a3 3 0 0 1 3-3zM15 21v-6a9 9 0 0 1 18 0v6M24 29v5"/></svg>
+          <div><h3>First lock</h3><p>A token, checked at the edge. It opens one address and no other page.</p></div>
+        </li>
+        <li class="stop">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 32a8 8 0 1 0 16 0 8 8 0 1 0-16 0M22 26 39 9M31 17l6 6M36 12l4 4"/></svg>
+          <div><h3>Second lock</h3><p>A personal key that says whose numbers these are. It can add, never read.</p></div>
+        </li>
+        <li class="stop">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12c0-4 7-7 16-7s16 3 16 7-7 7-16 7-16-3-16-7zM8 12v24c0 4 7 7 16 7s16-3 16-7V12M8 24c0 4 7 7 16 7s16-3 16-7"/></svg>
+          <div><h3>Own database</h3><p>One for each person. It keeps a hash of the key, not the key.</p></div>
+        </li>
+      </ol>
+    </li>
+    <li class="stop">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 33V12a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v4M4 33h22M4 33a5 5 0 0 0 5 5h17M33 20h8a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V23a3 3 0 0 1 3-3zM36 37h2"/></svg>
+      <div><h3>Every device</h3><p>Each open screen is told at once. Nobody has to reload.</p></div>
+    </li>
+  </ol>
+</section>
+
+<section id="try" class="wrap" aria-labelledby="try-h">
+  <div class="titled"><h2 id="try-h" tabindex="-1" autofocus>Try the rule it follows</h2><a class="here" href="/projects/health-connector/try/" aria-label="Link to Try the rule it follows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>It fills what is empty and leaves alone what a person typed. Here someone has already typed a weight. Send the numbers and see what happens to it.</p>
+  <div class="night" id="example">
+    <div class="day">
+      <h3>Today</h3>
+      <div class="line"><label for="v-steps">Steps</label><input id="v-steps" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Empty" aria-describedby="n-steps"><p id="n-steps">Nothing yet</p></div>
+      <div class="line"><label for="v-sleep">Sleep, hours</label><input id="v-sleep" type="number" inputmode="decimal" min="0.5" max="24" step="any" placeholder="Empty" aria-describedby="n-sleep"><p id="n-sleep">Nothing yet</p></div>
+      <div class="line"><label for="v-weight">Weight, lb</label><input id="v-weight" type="number" inputmode="decimal" min="40" max="999" step="any" value="171" placeholder="Empty" aria-describedby="n-weight"><p id="n-weight">Typed by hand</p></div>
+    </div>
+    <div class="week">
+      <h3>Steps, last seven days</h3>
+      <p class="total"><span class="no" id="today-steps">Empty</span> <span id="today-note">nothing sent for today yet</span></p>
+      <div class="bars" id="bars" role="img"></div>
+      <div class="names" id="names" aria-hidden="true"></div>
+    </div>
+    <div class="act">
+      <button class="btn btn-primary" id="send" type="button">Send today’s numbers</button>
+      <button class="btn btn-ghost" id="again" type="button">Start over</button>
+      <p id="said" role="status">Made-up numbers. Nothing leaves this page.</p>
+    </div>
+  </div>
+</section>
+
+<section id="numbers" class="wrap" aria-labelledby="res-h">
+  <div class="titled"><h2 id="res-h">Measured on one computer</h2><a class="here" href="/projects/health-connector/numbers/" aria-label="Link to Measured on one computer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>I ran the real server code locally, with three browser windows open as the same made-up person and a test script standing in for the phone. These times leave out the network, so real ones will be longer.</p>
+  <div class="metrics">
+    <div class="metric"><div class="v">0.03 s</div><div class="l">From a phone message to all three windows, median of 9</div></div>
+    <div class="metric"><div class="v">0.3 s</div><div class="l">From an edit in one window to the other two, median of 20</div></div>
+    <div class="metric"><div class="v">9</div><div class="l">Kinds of number the server takes, from steps to resting heart rate</div></div>
+    <div class="metric"><div class="v">136</div><div class="l">Automated tests on the whole dashboard, all passing</div></div>
+  </div>
+</section>
+
+<section id="how" class="wrap" aria-labelledby="how-h">
+  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/health-connector/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>I did not want one secret that opens everything. The token gets a message to the door and nothing more. The key leads to one person’s database, and it can only put numbers in. Someone who finds a lost key cannot read a single entry with it, and its owner can replace or remove it from any device.</p>
+  <p>The key is shown once, when it is made. The database keeps only a hash, which is enough to recognise the key and not enough to rebuild it. A key also rests by itself when its owner has not signed in for a while, and works again once they do.</p>
+  <p>The phone may update a number it sent earlier, so today’s steps grow through the day. A number a person changed stays theirs. This is that rule, as the example above runs it:</p>
+  <pre><code>function take(day, sent) {
+  for (const [name, value] of Object.entries(sent)) {
+    const now = day[name];
+    if (!now || now.by === 'phone') day[name] = { value, by: 'phone' };
+  }
+  return day;
+}</code></pre>
+</section>
+
+<section id="activity" class="wrap" aria-labelledby="own-h">
+  <div class="titled"><h2 id="own-h">A page that shows activity, not content</h2><a class="here" href="/projects/health-connector/activity/" aria-label="Link to A page that shows activity, not content"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Other people can be invited to these apps, so I need to see that they work for everyone. The apps report to one page that only I can open. Each report goes from one Cloudflare Worker to another inside my account and has no public address, so there is nothing for a visitor to find.</p>
+  <p>For the dashboard, that page shows who used it, when, and how many things they have saved. It never shows an entry, an amount or a health number, and the app tells each person this in plain words. An automated test fills a dashboard with private text and checks that none of it reaches the report.</p>
+</section>
+
+<section id="status" class="wrap" aria-labelledby="state-h">
+  <div class="titled"><h2 id="state-h">Where it stands</h2><a class="here" href="/projects/health-connector/status/" aria-label="Link to Where it stands"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <dl class="state">
+    <div><dt>Server side</dt><dd><strong>Live and tested</strong><span>Both locks, the rule, live updates and the private report.</span></dd></div>
+    <div><dt>iPhone app</dt><dd><strong>In progress</strong><span>A small app of my own in SwiftUI. It has not run on a real phone yet.</span></dd></div>
+    <div><dt>Daily use</dt><dd><strong>Not yet</strong><span>First its numbers have to match the Health app.</span></dd></div>
+  </dl>
+</section>
+
+<section id="shows" class="wrap" aria-labelledby="what-h">
+  <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/health-connector/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Connecting two systems is mostly about deciding who may do what. I gave each piece the least it needs, let a person’s own word win over a machine’s, and said what is not finished. The dashboard it feeds has <a href="/projects/life-dashboard/">a live demo of its own</a>.</p>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
+</body>
+</html>

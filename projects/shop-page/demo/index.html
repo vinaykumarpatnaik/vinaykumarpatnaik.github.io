@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo, One-page shop menu — Vinay Kumar Patnaik</title>
+<meta name="description" content="A one-page menu for a small food business that turns a basket into a clear WhatsApp order. A live demo with a pretend shop.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://vinaykumarpatnaik.com/projects/shop-page/">
+<link rel="icon" href="/images/avatar.png">
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/projects/shared.css">
+<link rel="stylesheet" href="/projects/apps.css">
+</head>
+<body>
+<nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
+
+<header class="head wrap">
+  <p class="kind">Personal app</p>
+  <h1>One-page shop menu</h1>
+  <p class="sub">Many small food businesses take orders by message. This is a one-page menu that does the writing: customers pick dishes, and the page turns the basket into one clear WhatsApp order.</p>
+  <p class="note">Personal project, built on my own time. Pretend Kitchen, its menu, prices and address are invented, and ordering is switched off. The basket is never stored or sent.</p>
+</header>
+
+<main>
+<section id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+    <div class="titled"><h2 id="demo-h" tabindex="-1" autofocus>Live demo</h2><a class="here" href="/projects/shop-page/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p>Add a few dishes, choose pickup or delivery, and see the message the shop would get.</p>
+  </div>
+  <div class="frame-wrap">
+    <iframe class="frame" name="demo-frame" src="/projects/shop-page/app/" title="One-page shop menu, live demo" loading="lazy"></iframe>
+    <div class="frame-row">
+      <p>The opening line follows the pretend shop’s hours, in its own time zone.</p>
+      <a class="btn btn-primary" href="/projects/shop-page/app/">Open the demo full screen</a>
+    </div>
+  </div>
+</section>
+
+<section id="numbers" class="wrap" aria-labelledby="res-h">
+  <div class="titled"><h2 id="res-h">The page in numbers</h2><a class="here" href="/projects/shop-page/numbers/" aria-label="Link to The page in numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Measured on this demo.</p>
+  <div class="metrics mt">
+    <div class="metric"><div class="v">1 file</div><div class="l">Holds the menu, prices, hours and rules</div></div>
+    <div class="metric"><div class="v">48 KB</div><div class="l">Downloaded to show the whole menu</div></div>
+    <div class="metric"><div class="v">9</div><div class="l">Dishes on the sample menu</div></div>
+    <div class="metric"><div class="v">0</div><div class="l">Accounts, cookies or saved orders</div></div>
+  </div>
+</section>
+
+<section id="how" class="wrap" aria-labelledby="how-h">
+  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/shop-page/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>The owner edits one text file. If something in it is wrong, the page says what to fix and where, in plain words, instead of showing a broken menu.</p>
+  <p>Opening hours use the shop’s clock, not the customer’s, and can run past midnight. Orders can still be placed while the shop is closed, for the next time it opens.</p>
+  <p>Prices are whole cents, so sums are exact. The customer could still edit the message before sending it, so the shop always confirms the price. The basket adds up like this:</p>
+  <pre class="mt"><code>export function totals(shop, basket, method) {
+  const items = basket.reduce((sum, l) =&gt; sum + unitPrice(itemOf(shop, l), l) * l.qty, 0);
+  const fee = method === 'delivery' ? shop.delivery.fee : 0;
+  return { count: basket.reduce((n, l) =&gt; n + l.qty, 0), items, fee, total: items + fee };
+}</code></pre>
+</section>
+
+<section id="shows" class="wrap" aria-labelledby="what-h">
+  <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/shop-page/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Not every shop needs an ordering platform. This is how I like to size a solution: one page, no server, nothing to log in to, and an owner who can change a price without calling me.</p>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
+</body>
+</html>

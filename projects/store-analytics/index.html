@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Store performance analytics — Vinay Kumar Patnaik</title>
 <meta name="description" content="An interactive retail dashboard over a generated year of store transactions, with a difference-in-differences analysis that measures the lift of a promotion and checks it against the known answer.">
-<link rel="preload" href="../fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://vinaykumarpatnaik.com/projects/store-analytics/">
-<link rel="icon" href="../../images/avatar.png">
-<link rel="stylesheet" href="../shared.css">
+<link rel="icon" href="/images/avatar.png">
+<link rel="stylesheet" href="/projects/shared.css">
 <style>
   /* chart mark colours: one blue and one orange series, checked for colour-blind separation on both surfaces */
   :root{--s1:#2a78d6;--s2:#eb6834;--grid:var(--hair);--band:rgba(0,0,0,.06)}
@@ -98,7 +98,7 @@
   .metric .l{font-variant-numeric:tabular-nums}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
-<script src="../links.js" defer></script>
+<script src="/projects/links.js" defer></script>
 </head>
 <body>
 <nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
@@ -113,7 +113,7 @@
 <main>
 <section id="demo" aria-labelledby="demo-h">
   <div class="wrap">
-    <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="#demo" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="/projects/store-analytics/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
     <p>Pick a slice of the business. Every number, chart and table below recalculates from the same rows.</p>
     <div class="stack">
 
@@ -198,7 +198,7 @@
 
 <section id="numbers" aria-labelledby="res-h">
   <div class="wrap">
-    <div class="titled"><h2 id="res-h">Results from this run</h2><a class="here" href="#numbers" aria-label="Link to Results from this run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <div class="titled"><h2 id="res-h">Results from this run</h2><a class="here" href="/projects/store-analytics/numbers/" aria-label="Link to Results from this run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
     <p>These come from the data generated above. The same seed always gives the same numbers.</p>
     <div class="metrics" id="metrics" aria-live="polite">
       <div class="metric"><div class="v" id="m-rows"></div><div class="l">Rows analysed (store × category × week)</div></div>
@@ -211,7 +211,7 @@
 
 <section id="how" aria-labelledby="how-h">
   <div class="wrap">
-    <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="#how" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/store-analytics/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
     <p>The demo starts by generating the data. A seeded generator creates 12 stores in 4 regions and 5 categories, then writes one row per store, category and week with traffic, transactions, units, net sales, opening inventory and receipts. I gave the data the shape real store data has: stores of different sizes, a seasonal curve for each category, a holiday peak, and random noise on top.</p>
     <p>Each headline figure is a ratio of sums over the filtered rows, not an average of averages. Conversion is transactions divided by traffic. Sell-through is units sold divided by opening inventory plus receipts. Weeks of supply is closing inventory divided by average weekly units. The change under each figure compares against the period of the same length just before.</p>
     <p>One category gets a four-week promotion in half the stores. I paired stores by size and put one of each pair in the promotion, so the two groups are comparable. The promotion raises units by a fixed amount that the analysis is not told. Difference-in-differences then takes the change in the promo stores and subtracts the change in the control stores over the same weeks. That removes the seasonal movement both groups share and leaves the effect of the promotion.</p>
@@ -222,7 +222,7 @@
 
 <section id="shows" aria-labelledby="what-h">
   <div class="wrap">
-    <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="#shows" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/store-analytics/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
     <p>I can take raw store rows and turn them into the figures a retail team uses to decide things: which stores convert, where stock is sitting too long, and whether a promotion paid for itself. I also check my own method. The data has a known answer built in, so the page shows whether the analysis finds it instead of asking you to trust it.</p>
   </div>
 </section>
@@ -230,6 +230,6 @@
 
 <footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
 
-<script src="demo.js"></script>
+<script src="/projects/store-analytics/demo.js"></script>
 </body>
 </html>

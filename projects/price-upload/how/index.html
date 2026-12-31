@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it works, Concurrent price upload — Vinay Kumar Patnaik</title>
+<meta name="description" content="A live demo that uploads price files for 12 markets to a simulated pricing API, comparing a sequential uploader with a worker pool bounded by a semaphore.">
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://vinaykumarpatnaik.com/projects/price-upload/">
+<link rel="icon" href="/images/avatar.png">
+<link rel="stylesheet" href="/projects/shared.css">
+<style>
+  .controls label{flex:1 1 150px}
+  .controls label.wide{flex:2 1 240px}
+  .controls input[type=number]{width:100%}
+  .controls input[type=range]{width:100%}
+  .controls output{color:var(--ink);font-variant-numeric:tabular-nums}
+  .status-line{font-size:15px;color:var(--muted);margin-top:16px;max-width:none}
+
+  .race{display:grid;gap:12px;margin-top:22px;padding-top:20px;border-top:1px solid var(--hair)}
+  .race-row{display:grid;grid-template-columns:104px 1fr;gap:6px 14px;align-items:center}
+  .race-row .name{font-size:15px;font-weight:600;color:var(--ink)}
+  .race-row .txt{grid-column:2;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar.seq > i{background:var(--muted)}
+  .bar > i{transition:none}
+
+  .live{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin-top:22px;padding-top:20px;border-top:1px solid var(--hair)}
+  .live .read{font-size:15px;color:var(--body);font-variant-numeric:tabular-nums}
+  .live .read b{color:var(--ink);font-weight:700}
+  .permits{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 220px}
+  .permits i{width:12px;height:12px;border-radius:4px;background:var(--field);box-shadow:inset 0 0 0 1px var(--hair)}
+  .permits i.on{background:var(--cta);box-shadow:none}
+
+  .board{margin-top:14px}
+  .board table{table-layout:fixed}
+  .board th.c-code{width:76px}
+  .board th.c-num{width:92px}
+  .board th.c-status{width:108px}
+  .board td.code{font-weight:700;color:var(--ink)}
+  .board td.st{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .board td.st[data-s=uploading]{color:var(--link)}
+  .board td.st[data-s=done]{color:var(--good)}
+
+  .metric .v{font-size:clamp(26px,3.6vw,38px)}
+  .metrics{margin-top:16px;grid-template-columns:repeat(3,1fr)}
+  @media (max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+
+  .chart-panel{margin-top:16px}
+  .chart-panel h3{margin-bottom:4px}
+  .chart-panel .cap{font-size:14px;color:var(--muted);max-width:none}
+  .chart{position:relative;margin-top:14px}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart .grid{stroke:var(--hair);stroke-width:1}
+  .chart .axis{fill:var(--muted);font-size:12px;font-family:var(--font);font-variant-numeric:tabular-nums}
+  .chart .lbl{fill:var(--ink);font-size:12px;font-weight:600;font-family:var(--font);font-variant-numeric:tabular-nums}
+  .chart .line{fill:none;stroke:var(--link);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .chart .dot{fill:var(--link);stroke:var(--surface);stroke-width:2}
+  .chart .dot.cur{fill:var(--surface);stroke:var(--link);stroke-width:3}
+  .chart .hit{fill:transparent;cursor:default}
+  .chart .hit:focus{outline:none}
+  .chart .hit:focus-visible + .ring, .chart .ring.show{opacity:1}
+  .chart .ring{fill:none;stroke:var(--link);stroke-width:1.5;opacity:0;pointer-events:none}
+  .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;font-variant-numeric:tabular-nums}
+  .tip.show{opacity:1}
+  details{margin-top:14px}
+  summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--link);min-height:44px;display:inline-flex;align-items:center}
+  details table{max-width:420px}
+
+  #how pre{max-width:100%}
+  @media (max-width:560px){
+    .race-row{grid-template-columns:1fr}
+    .race-row .txt{grid-column:1}
+    .board th,.board td{padding-inline:6px}
+    .board th.c-code{width:48px}
+    .board th.c-num{width:74px}
+    .board th.c-status{width:84px}
+    .board td.st{font-size:13px}
+  }
+</style>
+<script src="/projects/links.js" defer></script>
+</head>
+<body>
+<nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
+
+<header class="head wrap">
+  <p class="kind">Retail engineering</p>
+  <h1>Concurrent price upload</h1>
+  <p class="sub">I built this to show how much faster a bulk price upload gets when you run it concurrently, without flooding the API. It uploads prices for 12 markets twice, once one batch at a time and once through a worker pool limited by a semaphore, so you can compare the two.</p>
+  <p class="note">Personal project, built on my own time. It is not affiliated with, endorsed by or based on the code or data of any employer. Everything runs in your browser on sample data generated from a seeded random number generator, and all stores, products and figures are invented. There is no real API: every latency and time on this page is simulated.</p>
+</header>
+
+<main>
+<section class="wrap" id="demo" aria-labelledby="demo-h">
+  <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="/projects/price-upload/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="panel">
+    <form class="controls" id="controls">
+      <label class="wide" for="permits">Global permits: <output id="permitsOut" for="permits"></output>
+        <input type="range" id="permits" min="1" max="32" step="1" value="16">
+      </label>
+      <label for="perMarket">Per-market limit
+        <input type="number" id="perMarket" min="1" max="8" step="1" value="4" inputmode="numeric">
+      </label>
+      <label for="seed">Seed
+        <input type="number" id="seed" min="1" max="999999" step="1" value="42" inputmode="numeric">
+      </label>
+      <button type="button" class="btn btn-primary" id="run">Run again</button>
+    </form>
+    <p class="status-line" id="status" role="status" aria-live="polite">Preparing the run.</p>
+
+    <div class="race">
+      <div class="race-row">
+        <span class="name">Concurrent</span>
+        <div class="bar" aria-hidden="true"><i id="concBar"></i></div>
+        <span class="txt" id="concTxt"></span>
+      </div>
+      <div class="race-row">
+        <span class="name">Sequential</span>
+        <div class="bar seq" aria-hidden="true"><i id="seqBar"></i></div>
+        <span class="txt" id="seqTxt"></span>
+      </div>
+    </div>
+
+    <div class="live">
+      <span class="read">Permits in use: <b id="inUse">0</b> / <b id="inUseMax">0</b></span>
+      <span class="read">Simulated time: <b id="clock">0.0 s</b></span>
+      <div class="permits" id="permitDots" aria-hidden="true"></div>
+    </div>
+
+    <div class="board scroll">
+      <table>
+        <thead><tr><th class="c-code">Market</th><th>Progress</th><th class="num c-num">Batches</th><th class="c-status">Status</th></tr></thead>
+        <tbody id="board"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="metrics" id="metrics" aria-live="polite">
+    <div class="metric"><div class="v" id="mSeq">…</div><div class="l" id="mSeqL">Sequential total, simulated</div></div>
+    <div class="metric"><div class="v" id="mConc">…</div><div class="l">Concurrent total, simulated</div></div>
+    <div class="metric"><div class="v" id="mSpeed">…</div><div class="l">Speedup</div></div>
+    <div class="metric"><div class="v" id="mPeak">…</div><div class="l">Peak permits in use</div></div>
+    <div class="metric"><div class="v" id="mSkus">…</div><div class="l" id="mSkusL">SKUs priced</div></div>
+    <div class="metric"><div class="v" id="mRetries">…</div><div class="l">Retries handled</div></div>
+  </div>
+
+  <div class="panel chart-panel">
+    <h3>Total upload time by permit count</h3>
+    <p class="cap" id="chartCap">Running the simulation at each permit count.</p>
+    <div class="chart" id="chart"></div>
+    <details>
+      <summary>View as table</summary>
+      <div class="scroll"><table>
+        <thead><tr><th class="num">Permits</th><th class="num">Total time</th><th class="num">Speedup</th></tr></thead>
+        <tbody id="sweepTable"></tbody>
+      </table></div>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" id="how" aria-labelledby="how-h">
+  <div class="titled"><h2 id="how-h" tabindex="-1" autofocus>How it works</h2><a class="here" href="/projects/price-upload/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>Each market has a queue of price batches of up to <span id="hBatch"></span> SKUs. The sequential uploader sends one batch, waits for the response, then sends the next. The concurrent uploader starts a few workers per market. Every worker must take a permit from one shared semaphore before it calls the API, and gives it back when the call ends.</p>
+  <p>I use a semaphore instead of firing every request at once with <code>Promise.all</code> because a pricing API has rate limits. Unbounded requests turn into a wall of 429 responses and timeouts. A fixed number of permits gives back-pressure: when the API slows down, permits come back slower, and the uploader slows down with it. Waiters are served first in, first out, so no worker is skipped.</p>
+  <p>The per-market limit is the number of workers each market gets. Without it, the market with the most batches could hold most of the permits and the small markets would wait behind it. With it, the big market finishes last but never blocks the others.</p>
+  <p>A small share of simulated calls fail with a 429 or a timeout. The worker keeps its permit, waits with exponential backoff, and tries again, up to <span id="hRetries"></span> retries. Holding the permit while backing off is deliberate, because it lowers the request rate exactly when the API asks for that. The code below is read from the functions this page is running.</p>
+  <pre><code id="excerpt"></code></pre>
+</section>
+
+<section class="wrap" id="shows" aria-labelledby="shows-h">
+  <div class="titled"><h2 id="shows-h">What this shows</h2><a class="here" href="/projects/price-upload/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>I can take a slow, one-at-a-time integration and make it concurrent without overloading the system on the other side: bounded concurrency, fairness between markets, and retries that respect rate limits. It is a general pattern I wrote from scratch to explain the idea, with no connection to any employer's systems.</p>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
+
+<script src="/projects/price-upload/demo.js"></script>
+</body>
+</html>

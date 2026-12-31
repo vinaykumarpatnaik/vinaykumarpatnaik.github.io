@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal finance dashboard — Vinay Kumar Patnaik</title>
 <meta name="description" content="A personal finance dashboard over 24 months of generated transactions: rule-based categorising, period KPIs, budgets, a recurring-charge finder, net worth and a savings planner. Runs in the browser on seeded sample data.">
-<link rel="preload" href="../fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://vinaykumarpatnaik.com/projects/personal-finance/">
-<link rel="icon" href="../../images/avatar.png">
-<link rel="stylesheet" href="../shared.css">
+<link rel="icon" href="/images/avatar.png">
+<link rel="stylesheet" href="/projects/shared.css">
 <style>
   /* chart mark colours: blue and orange, checked for colour-blind separation on both surfaces */
   :root{--s1:#2a78d6;--s2:#eb6834;--grid:var(--hair)}
@@ -97,7 +97,7 @@
   .formula{font-size:14px;color:var(--body);margin-top:12px}
   .metric .v{font-size:clamp(28px,4.2vw,40px)}
 </style>
-<script src="../links.js" defer></script>
+<script src="/projects/links.js" defer></script>
 </head>
 <body>
 <nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
@@ -111,7 +111,7 @@
 
 <main>
 <section id="demo" class="wrap" aria-labelledby="demo-h">
-  <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="#demo" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="/projects/personal-finance/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p class="hint">The demo generates two years of transactions with raw bank-style descriptions, sorts them into categories with keyword rules, then builds everything below from that.</p>
   <div class="stack">
     <div class="panel">
@@ -196,13 +196,13 @@
 </section>
 
 <section id="numbers" class="wrap" aria-labelledby="m-h">
-  <div class="titled"><h2 id="m-h">Results on the last 12 months</h2><a class="here" href="#numbers" aria-label="Link to Results on the last 12 months"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="m-h">Results on the last 12 months</h2><a class="here" href="/projects/personal-finance/numbers/" aria-label="Link to Results on the last 12 months"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p class="hint">Computed from the current run. They change if you change the seed.</p>
   <div class="metrics" id="metrics" aria-live="polite"></div>
 </section>
 
 <section id="how" class="wrap" aria-labelledby="how-h">
-  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="#how" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/personal-finance/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>A seeded generator writes 24 months of transactions for a salaried person in an invented US city: two paychecks a month with a raise halfway through, a yearly bonus, rent, groceries, dining, transport, subscriptions, travel and some odd one-offs. Each one only has a raw description like a bank export, for example <code>POS PURCHASE GREENLEAF MARKET #0457</code>.</p>
   <p>I clean each description, then run it through a short list of keyword rules. The first rule that matches sets the category. Anything no rule matches stays uncategorised, and the page counts how many that is instead of guessing.</p>
   <p>The recurring-charge detector groups charges by cleaned merchant name and keeps a group when the gaps between charges sit near a month and most amounts are close to the typical one. Below is the real function, printed from the running page.</p>
@@ -210,13 +210,13 @@
 </section>
 
 <section id="shows" class="wrap" aria-labelledby="what-h">
-  <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="#shows" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <div class="titled"><h2 id="what-h">What this shows</h2><a class="here" href="/projects/personal-finance/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
   <p>I like building small tools that make my own decisions clearer, like seeing which charges quietly repeat or what one more hundred a month does over ten years. This page is how I approach that: simple rules I can read, numbers computed in front of you, and honest gaps where the rules do not know the answer.</p>
 </section>
 </main>
 
 <footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
 
-<script src="demo.js"></script>
+<script src="/projects/personal-finance/demo.js"></script>
 </body>
 </html>

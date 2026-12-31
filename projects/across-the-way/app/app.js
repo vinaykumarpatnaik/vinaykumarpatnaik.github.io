@@ -14,7 +14,7 @@ let timer = 0;
 
 const say = text => { $('announce').textContent = ''; setTimeout(() => { $('announce').textContent = text; }, 50); };
 const chars = text => [...text].length;
-const setHash = hash => history.replaceState(null, '', hash ? '#' + hash : location.pathname);
+const setHash = () => history.replaceState(null, '', location.pathname);   // the demo has one sample room, so its address stays plain
 
 /* ---------- Which view ---------- */
 
@@ -492,5 +492,6 @@ $('set-delete').addEventListener('click', () => {
 });
 $('gone-forget').addEventListener('click', () => leave(location.hash.split('.')[1], 'Removed from this device.'));
 
+document.querySelector('.wordmark').addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); route(); scrollTo(0, 0); });
 addEventListener('hashchange', route);
 route();

@@ -19,7 +19,7 @@ const page = () => sync.enabled && address.pageName() === 'history' ? HISTORY : 
 for (const id of ['nav-top', 'nav-bar']) $(id).append(...PAGES.map(([k, n]) => h('a', { href: to(k), 'data-page': k }, id === 'nav-bar' && icons[k](), h('span', null, n))).flat());
 $('skip').addEventListener('click', e => { e.preventDefault(); $('main').focus(); });
 
-// A link to one tile, such as #settings/backup, brings that tile up once its page is there.
+// A link to one tile, such as settings/?backup, brings that tile up once its page is there.
 let shownSection = false;
 function toSection() {
   const tile = $('main').querySelector(`[data-section="${ui.section}"]`), head = tile?.querySelector('h2');

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What this shows, Across the Way — Vinay Kumar Patnaik</title>
+<meta name="description" content="One question a day for two people who are apart. Both answers open together, only when both are in. A live demo with a pretend partner.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://vinaykumarpatnaik.com/projects/across-the-way/">
+<link rel="icon" href="/images/avatar.png">
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/projects/shared.css">
+<link rel="stylesheet" href="/projects/apps.css">
+</head>
+<body>
+<nav><div class="wrap"><a class="me" href="/">Vinay Kumar Patnaik</a><a class="back" href="/projects/">All projects</a></div></nav>
+
+<header class="head wrap">
+  <p class="kind">Personal app</p>
+  <h1>Across the Way</h1>
+  <p class="sub">One question a day for two people who are apart. Each of you answers in private, and neither can read the other until both answers are in.</p>
+  <p class="note">Personal project, built on my own time. Mina, the other person in this demo, is fictional. Nothing you type is stored or sent, and it is gone when you reload.</p>
+</header>
+
+<main>
+<section id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+    <div class="titled"><h2 id="demo-h">Live demo</h2><a class="here" href="/projects/across-the-way/demo/" aria-label="Link to Live demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p>Write anything and lock it in. Mina answers five seconds later, and then you can open the shutters.</p>
+  </div>
+  <div class="frame-wrap">
+    <iframe class="frame" name="demo-frame" src="/projects/across-the-way/app/" title="Across the Way, live demo" loading="lazy"></iframe>
+    <div class="frame-row">
+      <p>Your window lights up when you answer. Hers is across the way.</p>
+      <a class="btn btn-primary" href="/projects/across-the-way/app/">Open the demo full screen</a>
+    </div>
+  </div>
+</section>
+
+<section id="numbers" class="wrap" aria-labelledby="res-h">
+  <div class="titled"><h2 id="res-h">The rules in numbers</h2><a class="here" href="/projects/across-the-way/numbers/" aria-label="Link to The rules in numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>These come from the app itself. The demo has five sample days.</p>
+  <div class="metrics mt">
+    <div class="metric"><div class="v">2 of 2</div><div class="l">Answers needed before either one opens</div></div>
+    <div class="metric"><div class="v">1</div><div class="l">Question a day, the same for both</div></div>
+    <div class="metric"><div class="v">7 days</div><div class="l">Before an unanswered question closes</div></div>
+    <div class="metric"><div class="v">100</div><div class="l">Questions written for the full version</div></div>
+  </div>
+</section>
+
+<section id="how" class="wrap" aria-labelledby="how-h">
+  <div class="titled"><h2 id="how-h">How it works</h2><a class="here" href="/projects/across-the-way/how/" aria-label="Link to How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>An answer can be changed until the other person has answered. At that moment both are fixed, and both open.</p>
+  <p>In the full version the server keeps that rule, not the page: an answer is never sent to the other browser until both exist. The demo has no server, so Mina lives inside the page. This is the rule as the demo runs it:</p>
+  <pre class="mt"><code>function view(d) {
+  const answered = Date.now() &gt;= d.at, open = d.mine !== null &amp;&amp; answered;
+  return { day: d.day, question: d.question, mine: d.mine, partnerAnswered: answered, open, canAnswer: !open, ...(open &amp;&amp; { theirs: d.hers }) };
+}</code></pre>
+</section>
+
+<section id="shows" class="wrap" aria-labelledby="what-h">
+  <div class="titled"><h2 id="what-h" tabindex="-1" autofocus>What this shows</h2><a class="here" href="/projects/across-the-way/shows/" aria-label="Link to What this shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p>The interesting part of a small app is often one promise it has to keep. Here it is &quot;no peeking&quot;, so I put it in one place, made it easy to read and built everything else around it.</p>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Vinay Kumar Patnaik</span><a href="/projects/">All projects</a></div></footer>
+</body>
+</html>

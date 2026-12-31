@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing — Vinay Kumar Patnaik</title>
+<meta name="description" content="Vinay Kumar Patnaik designs and builds scalable systems. Lead Software Engineer at Alo Yoga, leading retail engineering: POS, omnichannel, inventory, pricing and global expansion.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://vinaykumarpatnaik.com/">
+<meta property="og:title" content="Vinay Kumar Patnaik — Lead Software Engineer">
+<meta property="og:description" content="I design and build scalable systems. Right now that means retail at Alo Yoga: POS, omnichannel, inventory and pricing across countries.">
+<meta property="og:image" content="https://vinaykumarpatnaik.com/images/avatar.png">
+<meta property="og:url" content="https://vinaykumarpatnaik.com/">
+<link rel="icon" href="/images/avatar.png">
+
+<link rel="preload" href="/projects/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+
+<style>
+  @font-face{font-family:Figtree;src:url("/projects/fonts/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
+  /* Tokens. Spacing sits on an 8-point grid; type follows one scale (about 1.25). */
+  :root{
+    --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:40px; --s6:48px; --s8:64px; --s10:80px; --s12:96px; --s16:128px;
+    --t-xs:12px; --t-sm:14px; --t-base:17px; --t-md:21px; --t-lg:28px; --t-xl:40px; --t-2xl:56px; --t-3xl:80px;
+    --canvas:#fbfbfd; --surface:#ffffff; --ink:#1d1d1f; --body:#424245; --muted:#6e6e73;
+    --hair:#d2d2d7; --link:#0066cc; --cta:#0071e3; --cta-hover:#0077ed; --tag:rgba(0,113,227,.1);
+    --night:#000000; --night-ink:#f5f5f7; --night-muted:#a1a1a6; --night-line:#3a3a3c; --part-line:#48484a;
+    --nav:rgba(251,251,253,.8); --nav-line:rgba(0,0,0,.08);
+    --font:"Figtree",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --canvas:#000000; --surface:#1c1c1e; --ink:#f5f5f7; --body:#c7c7cc; --muted:#8e8e93;
+      --hair:#38383a; --link:#2997ff; --cta:#0071e3; --cta-hover:#0a84ff; --tag:rgba(41,151,255,.16);
+      --night:#0b0b0c; --nav:rgba(0,0,0,.72); --nav-line:rgba(255,255,255,.1);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--s8)}
+  body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size:var(--t-base);line-height:1.5;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  img{max-width:100%}
+  p,li,dd{text-wrap:pretty}
+  a{color:var(--link);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:3px solid var(--cta);outline-offset:3px;border-radius:8px}
+  .wrap{max-width:980px;margin-inline:auto;padding-inline:var(--s3)}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:20;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--nav-line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:var(--s6)}
+  nav .me{font-weight:700;font-size:var(--t-base);line-height:var(--s6);color:var(--ink)}
+  nav .me:hover{text-decoration:none}
+  nav ul{display:flex;gap:var(--s3);list-style:none}
+  nav ul a{display:block;color:var(--ink);opacity:.72;font-size:var(--t-sm);font-weight:500;line-height:var(--s6)}
+  nav ul a:hover{opacity:1;text-decoration:none}
+
+  /* Hero: photo, headline, one line, two buttons. */
+  .hero{text-align:center;padding-block:var(--s12) var(--s10)}
+  .avatar{display:block;width:128px;height:128px;border-radius:50%;margin:0 auto var(--s3)}
+  .hero h1{font-size:clamp(44px,7.5vw,72px);line-height:1.04;letter-spacing:-0.035em;font-weight:800;max-width:15ch;margin:0 auto;text-wrap:balance}
+  .hero .sub{font-size:clamp(19px,2.4vw,var(--t-md));line-height:1.4;color:var(--muted);max-width:40ch;margin:var(--s3) auto 0;text-wrap:balance}
+  .ctas{margin-top:var(--s5);display:flex;gap:var(--s2);justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;min-height:var(--s6);padding:0 var(--s3);border-radius:980px;font-size:var(--t-base);font-weight:500}
+  .btn:hover{text-decoration:none}
+  .btn-primary{background:var(--cta);color:#fff}
+  .btn-primary:hover{background:var(--cta-hover)}
+  .btn-ghost{color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
+  .btn-ghost:hover{background:var(--tag)}
+  @media (prefers-reduced-motion:no-preference){
+    .hero > *{opacity:0;transform:translateY(16px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+    .hero > :nth-child(2){animation-delay:.08s}
+    .hero > :nth-child(3){animation-delay:.16s}
+    .hero > :nth-child(4){animation-delay:.24s}
+    @keyframes rise{to{opacity:1;transform:none}}
+  }
+
+  /* Sections */
+  section{padding-block:var(--s12)}
+  h2{font-size:clamp(32px,5vw,var(--t-2xl));line-height:1.07;letter-spacing:-0.03em;font-weight:800;margin-bottom:var(--s2);text-wrap:balance}
+  .lede{font-size:var(--t-md);line-height:1.43;color:var(--muted);max-width:40ch;margin-bottom:var(--s6);text-wrap:balance}
+
+  /* Bento */
+  .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s3)}
+  .tile{background:var(--surface);border-radius:var(--s4);padding:var(--s5);display:flex;flex-direction:column}
+  .tile h3{font-size:var(--t-lg);line-height:1.14;letter-spacing:-0.025em;font-weight:700;margin-bottom:var(--s1);text-wrap:balance}
+  .tile p{color:var(--muted)}
+  .s6{grid-column:span 6}.s4{grid-column:span 4}.s3{grid-column:span 3}.s2{grid-column:span 2}
+  .tile.night{background:var(--night);color:var(--night-ink)}
+  @media (prefers-color-scheme:dark){.tile.night{box-shadow:inset 0 0 0 1px var(--night-line)}}
+  .tile.night p{color:var(--night-muted);max-width:60ch;text-wrap:pretty}
+  .tile.night h3{font-size:clamp(32px,4.6vw,var(--t-xl));line-height:1.1;max-width:16ch;margin-bottom:var(--s2)}
+  .stat{font-size:clamp(40px,5vw,var(--t-2xl));white-space:nowrap;font-weight:800;letter-spacing:-0.05em;line-height:1;margin-bottom:var(--s3);color:var(--link)}
+
+  h2.spaced{margin-bottom:var(--s6)}
+
+  /* Retail engineering: one block that branches into two matching parts. */
+  .tile.night{align-items:center;text-align:center}
+  .tile.night h3{max-width:none}
+  .tile.night > p{max-width:44ch;font-size:var(--t-md);line-height:1.43;text-wrap:balance}
+  .branch{position:relative;width:100%;height:var(--s8);margin-top:var(--s4)}
+  .branch::before{content:"";position:absolute;left:50%;top:0;width:1px;height:var(--s4);background:var(--part-line)}
+  .branch::after{content:"";position:absolute;left:calc(25% - 6px);right:calc(25% - 6px);top:var(--s4);height:var(--s4);border:1px solid var(--part-line);border-bottom:0;border-radius:var(--s2) var(--s2) 0 0}
+  .split{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);text-align:left}
+  .branch.join{height:var(--s6);margin-top:0;transform:scaleY(-1)}
+  .branch.join::before{height:var(--s3)}
+  .branch.join::after{top:var(--s3);height:var(--s3)}
+  .base{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:left;}
+  .base > div{padding:var(--s4)}
+  .base > div + div{border-left:1px solid var(--part-line);padding-left:43px}
+  .base p{text-wrap:balance}
+  .part{position:relative;background:#1c1c1e;border-radius:var(--s3);padding:var(--s4)}
+  .part.base{padding:0}
+  .part h4{font-size:var(--t-lg);line-height:1.14;letter-spacing:-0.025em;font-weight:700;margin-bottom:var(--s1)}
+  .part p{min-height:3em;text-wrap:pretty}
+  .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s2);margin-top:var(--s3)}
+  .modes button{font:inherit;font-size:var(--t-sm);font-weight:600;letter-spacing:inherit;color:var(--night-muted);background:none;border:0;border-bottom:1px solid var(--part-line);min-height:var(--s6);text-align:left;cursor:pointer}
+  @media (hover:hover){.modes button:hover{color:var(--night-ink)}}
+  .modes button[aria-pressed=true]{color:var(--night-ink);border-bottom-color:#2997ff}
+  .modes button:focus-visible{outline-color:#2997ff}
+  .stops{list-style:none;display:grid;row-gap:var(--s4);margin-top:var(--s5)}
+  .stops li{position:relative;padding-left:var(--s8);min-height:var(--s10)}
+  .stops li:not(:last-child)::before{content:"";position:absolute;top:56px;bottom:-24px;left:var(--s3);width:1px;background:var(--part-line)}
+  .stops svg{position:absolute;left:0;top:0;width:var(--s6);height:var(--s6);fill:none;stroke:#2997ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .stops b{display:block;font-size:var(--t-md);line-height:1.33;font-weight:700;letter-spacing:-0.02em}
+  .stops span{display:block;color:var(--night-muted);text-wrap:balance}
+
+  /* Pricing: its own block, because it spans digital and stores. */
+  .pricing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6);align-items:center}
+  .pricing h3{font-size:clamp(32px,4.6vw,var(--t-xl));line-height:1.1}
+  .pricing .stat{margin:var(--s4) 0 var(--s1)}
+  .reach{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--hair);border-radius:var(--s3)}
+  .reach li{padding:var(--s3)}
+  .reach li:nth-child(even){border-left:1px solid var(--hair)}
+  .reach li:nth-child(n+3){border-top:1px solid var(--hair)}
+  .reach svg{display:block;width:var(--s5);height:var(--s5);margin-bottom:var(--s2);fill:none;stroke:var(--link);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .reach li:nth-child(-n+2) svg{margin-left:-8px}
+  .reach b{display:block;font-size:var(--t-md);line-height:1.33;letter-spacing:-0.02em}
+  .reach span{color:var(--muted)}
+
+  /* Ruled rows: experience, education, awards */
+  .rows{list-style:none;border-top:1px solid var(--hair)}
+  .row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--s4);padding-block:var(--s4);border-bottom:1px solid var(--hair)}
+  .row .when{color:var(--muted);font-size:var(--t-sm);line-height:var(--s4);font-variant-numeric:tabular-nums}
+  .row h3{font-size:var(--t-md);line-height:1.52;letter-spacing:-0.02em;font-weight:700}
+  .row .org{color:var(--muted)}
+  .row ul{padding-left:1.1em;color:var(--body);margin-top:var(--s2)}
+  .row li{margin-block:var(--s1);max-width:66ch}
+  .row p{color:var(--body);margin-top:var(--s1);max-width:62ch}
+  .row.current h3::after{content:"Current";display:inline-block;font-size:var(--t-xs);font-weight:700;color:var(--link);background:var(--tag);padding:4px var(--s1);border-radius:980px;margin-left:var(--s2);vertical-align:2px;letter-spacing:0;line-height:1.33}
+  .rows.compact .row{padding-block:var(--s3)}
+  .rows.compact .row .when{line-height:28px}
+  .rows.compact .row h3{font-size:var(--t-md);line-height:1.33}
+
+  /* Skills: spec rows */
+  .specs{border-top:1px solid var(--hair)}
+  .specs div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--s4);padding-block:var(--s3);border-bottom:1px solid var(--hair)}
+  .keep{white-space:nowrap}
+  .specs dt{font-weight:700;letter-spacing:-0.01em}
+  .specs dd{color:var(--body);max-width:62ch}
+
+  /* Projects */
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+  .cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card.wide{grid-column:1/-1}
+  .card.wide p{max-width:72ch}
+  .group + .group{margin-top:var(--s8)}
+  .group-h{font-size:var(--t-lg);line-height:1.14;font-weight:700;letter-spacing:-0.02em;margin-bottom:var(--s1)}
+  .group-note{color:var(--muted);font-size:var(--t-sm);line-height:1.71;max-width:62ch;margin-bottom:var(--s3)}
+  .card{background:var(--surface);border-radius:var(--s3);padding:var(--s4);display:flex;flex-direction:column}
+  .card .result small{display:block;margin-top:var(--s1);font-size:var(--t-sm);font-weight:600;letter-spacing:0;line-height:1.43;color:var(--muted)}
+  .card .result{font-size:var(--t-xl);font-weight:800;letter-spacing:-0.04em;line-height:1;margin-bottom:var(--s3)}
+  .card h3{font-size:var(--t-md);line-height:1.14;font-weight:700;letter-spacing:-0.02em;margin-bottom:var(--s1);text-wrap:balance}
+  .card .meta{color:var(--muted);font-size:var(--t-sm);margin-bottom:var(--s2)}
+  .card p{color:var(--body)}
+  /* The connector: words on the left, its route on the right. */
+  .card.lead{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:var(--s6);align-items:center;border-radius:var(--s4);padding:var(--s5)}
+  .card.lead > div{display:flex;flex-direction:column}
+  .card.lead h3{font-size:var(--t-lg)}
+  .card.lead .stand{margin-top:var(--s2);color:var(--muted);font-size:var(--t-sm)}
+  .path{list-style:none;display:grid;row-gap:var(--s3);padding-left:var(--s4);border-left:1px solid var(--hair)}
+  .path li{position:relative;display:flex;align-items:center;gap:var(--s2);font-weight:600}
+  .path svg{flex:none;width:var(--s5);height:var(--s5);fill:none;stroke:var(--link);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .path li:not(:last-child)::after{content:"";position:absolute;left:20px;top:calc(100% + 4px);height:var(--s2);width:1px;background:var(--hair)}
+  .card .more{margin-top:auto;padding-top:var(--s3);font-size:var(--t-sm);font-weight:600}
+
+  /* A quiet link beside each heading: shown on hover and by keyboard, faint on a touch screen. */
+  .titled{display:flex;align-items:center}
+  .titled > h2,.titled > h3{margin-bottom:0}
+  .here{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-block:-10px;color:var(--link);opacity:0}
+  .here svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .titled:hover > .here,.here:focus-visible{opacity:1}
+  @media (hover:none){.here{opacity:.55}}
+  .titled{margin-bottom:var(--s2)}
+  .titled.spaced{margin-bottom:var(--s6)}
+  .tile .titled,.card .titled,.group > .titled{margin-bottom:var(--s1)}
+  .tile.night .titled{margin-bottom:var(--s2)}
+  .tile.night .here{color:#2997ff}
+  :is(h2,h3)[tabindex]:focus{outline:none}
+  /* Centred headings stay in the middle with the link beside them. */
+  .titled.mid{justify-content:center;padding-left:44px}
+
+  /* Footer */
+  footer{padding-block:var(--s12) var(--s8);text-align:center}
+  footer h2{margin-bottom:var(--s2)}
+  footer .lede{margin:0 auto var(--s4);max-width:34ch}
+  footer .addr{margin-top:var(--s3);color:var(--muted);font-size:var(--t-sm)}
+  .fine{margin-top:var(--s10);padding-top:var(--s2);border-top:1px solid var(--hair);font-size:var(--t-xs);color:var(--muted)}
+
+  @media (max-width:820px){
+    nav ul{gap:var(--s2)}
+    .s2,.s3,.s4{grid-column:span 6}
+    .tile{padding:var(--s4)}
+    .row,.specs div{grid-template-columns:minmax(0,1fr);gap:var(--s1)}
+    .cards,.cards.two{grid-template-columns:minmax(0,1fr)}
+    .card.lead h3{font-size:var(--t-md);line-height:1.33}
+    .group + .group{margin-top:var(--s6)}
+    .pricing{grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+    .reach li{padding:var(--s3) var(--s2)}
+    .tile.night{padding:var(--s5) var(--s1) var(--s1)}
+    .tile.night > p{padding-inline:var(--s2);font-size:var(--t-base)}
+    .branch{height:var(--s4)}
+    .branch::after{display:none}
+    .branch.join{height:var(--s4)}
+    .branch.join::before{height:100%}
+    .base{grid-template-columns:minmax(0,1fr)}
+    .base > div{padding:var(--s4) var(--s3)}
+    .base > div + div{border-left:0;border-top:1px solid var(--part-line);padding-left:var(--s3)}
+    .base p{min-height:0}
+    .split{grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+    .part:not(.base){padding:var(--s4) var(--s3)}
+    .part + .part::before{content:"";position:absolute;left:50%;top:calc(-1 * var(--s4));width:1px;height:var(--s4);background:var(--part-line)}
+  }
+  @media (max-width:820px){
+    h2{font-size:var(--t-xl)}
+    .tile.night h3,.tile.pricing h3{font-size:var(--t-lg)}
+    .row h3,.rows.compact .row h3,.part h4,.tile h3{font-size:var(--t-md);line-height:1.33}
+    .stops b,.reach b,.card h3{font-size:var(--t-base);line-height:1.41}
+    .group-h{font-size:var(--t-md);line-height:1.33}
+    .row.current h3::after{vertical-align:2px}
+  }
+  @media (max-width:560px){
+    nav ul li:nth-child(n+3){display:none}
+    .hero{padding-block:var(--s8)}
+    section{padding-block:var(--s8)}
+    footer{padding-block:var(--s8) var(--s6)}
+    .lede{font-size:19px;margin-bottom:var(--s4)}
+    .card.lead{grid-template-columns:minmax(0,1fr);gap:var(--s4);padding:var(--s4)}
+    .path{padding:var(--s4) 0 0;border-left:0;border-top:1px solid var(--hair)}
+  }
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="me" href="/">Vinay Kumar Patnaik</a>
+    <ul>
+      <li><a href="/work/">Work</a></li>
+      <li><a href="/experience/">Experience</a></li>
+      <li><a href="/education/">Education</a></li>
+      <li><a href="/projects/">Projects</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero wrap">
+    <img class="avatar" src="/images/avatar.png" width="128" height="128" alt="Portrait of Vinay Kumar Patnaik">
+    <h1>I design and build scalable systems.</h1>
+    <p class="sub">Lead Software Engineer at Alo Yoga. 4+ years in retail and data systems.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="mailto:vinaykumarpatnaik@gmail.com">Get in touch</a>
+      <a class="btn btn-ghost" href="/Vinay-Kumar-Patnaik-Resume.pdf" download="Vinay Kumar Patnaik - Resume.pdf">Download resume</a>
+    </div>
+  </header>
+
+  <section id="work" class="wrap" aria-labelledby="work-h">
+    <div class="titled"><h2 id="work-h">Current work</h2><a class="here" href="/work/" aria-label="Link to Current work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p class="lede">Two areas at Alo Yoga: retail engineering and pricing.</p>
+
+    <div class="grid">
+      <article id="retail" class="tile night s6">
+        <div class="titled mid"><h3>Retail engineering</h3><a class="here" href="/work/retail/" aria-label="Link to Retail engineering"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <p>Leading the systems behind Alo's omnichannel orders and stores, in the US and internationally.</p>
+        <div class="branch" aria-hidden="true"></div>
+        <div class="split">
+          <div class="part" data-part="omni">
+            <h4>Omnichannel</h4>
+            <p>Online orders delivered the same day, shipped from a store or collected in one.</p>
+            <div class="modes" role="group" aria-label="Omnichannel: choose an example">
+              <button type="button" aria-pressed="true">Same-day delivery</button>
+              <button type="button" aria-pressed="false">Pick up in store</button>
+              <button type="button" aria-pressed="false">Ship from store</button>
+              <button type="button" aria-pressed="false">Ship to store</button>
+            </div>
+            <ol class="stops" aria-live="polite">
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 5h16a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM21 37h6"/></svg><b>Order online</b><span>The customer picks same-day delivery.</span></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 7h32l4 11H4zM8 18v23h32V18M19 41V28h10v13"/></svg><b>A store packs it</b><span>It comes from a nearby store's stock.</span></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 23 24 7l19 16M10 19v22h28V19M20 41V29h8v12"/></svg><b>At the door that day</b><span>A courier brings it from the store.</span></li>
+            </ol>
+          </div>
+          <div class="part" data-part="store">
+            <h4>In-store</h4>
+            <p>The systems a store runs on: point of sale, loyalty, inventory and stock transfers.</p>
+            <div class="modes" role="group" aria-label="In-store: choose an example">
+              <button type="button" aria-pressed="true">Point of sale</button>
+              <button type="button" aria-pressed="false">Inventory</button>
+              <button type="button" aria-pressed="false">Stock coming in</button>
+              <button type="button" aria-pressed="false">Stock going out</button>
+            </div>
+            <ol class="stops" aria-live="polite">
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h24v15H12zM8 28h32l3 14H5zM24 21v7M18 35h12"/></svg><b>Item scanned</b><span>The POS looks up the item and its price.</span></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM8 42a16 16 0 0 1 32 0"/></svg><b>Loyalty at checkout</b><span>Members are looked up. New ones sign up on the spot.</span></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l3 27H6zM17 20v-7a7 7 0 0 1 14 0v7"/></svg><b>Payment taken</b><span>The sale posts and the stock count updates.</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="branch join" aria-hidden="true"></div>
+        <div class="part base">
+          <div>
+            <h4>8 new countries</h4>
+            <p>Added in one fiscal year, for 12 in total today. Engineering lead for getting omnichannel and in-store systems ready in each one.</p>
+          </div>
+          <div>
+            <h4>Built to scale</h4>
+            <p>Splitting one large retail system into microservices on AWS, managed in Terraform, so each can be updated on its own.</p>
+          </div>
+        </div>
+      </article>
+
+      <article id="pricing" class="tile s6 pricing">
+        <div>
+          <div class="titled"><h3 tabindex="-1" autofocus>Pricing</h3><a class="here" href="/work/pricing/" aria-label="Link to Pricing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+          <p>Built and own the pricing system for all of Alo. Every price a customer sees, online or in a store, comes through it.</p>
+          <div class="stat">45 → 2 min</div>
+          <p>Updating one country used to take 45 minutes. Now all 12 countries finish in 2, with uploads running in parallel using multithreading and semaphores.</p>
+        </div>
+        <ul class="reach" aria-label="What the pricing system covers">
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 5h16a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM21 37h6"/></svg><b>Digital</b><span>US</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 5h16a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM21 37h6"/></svg><b>Digital</b><span>International</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 7h32l4 11H4zM8 18v23h32V18M19 41V28h10v13"/></svg><b>Stores</b><span>US</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 7h32l4 11H4zM8 18v23h32V18M19 41V28h10v13"/></svg><b>Stores</b><span>International</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="experience" class="wrap" aria-labelledby="exp-h">
+    <div class="titled"><h2 id="exp-h">Experience</h2><a class="here" href="/experience/" aria-label="Link to Experience"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p class="lede">Healthcare billing at Wipro, retail integrations at Litmus7, then retail systems at Alo Yoga.</p>
+    <ol class="rows">
+      <li class="row current">
+        <div class="when">Sep 2026 – Present</div>
+        <div>
+          <h3>Lead Software Engineer</h3>
+          <div class="org">Alo Yoga, San Ramon, CA</div>
+          <ul>
+            <li>Lead retail engineering across omnichannel, in-store and international expansion.</li>
+            <li>Own the pricing system for digital and stores.</li>
+            <li>Set design standards, run design reviews and mentor engineers.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="row">
+        <div class="when">Feb 2025 – Aug 2026</div>
+        <div>
+          <h3>Software Engineer</h3>
+          <div class="org">Alo Yoga, San Ramon, CA</div>
+          <ul>
+            <li>Built and optimized POS and customized store fulfillment systems in Java, Spring Boot and AWS.</li>
+            <li>Connected store POS and inventory with e-commerce, so stores could fulfill online orders.</li>
+            <li>Drove technical development for the Customer Loyalty Program, using data to shape retention strategy.</li>
+            <li>Designed data schemas and reusable integration components with full data-governance compliance.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="row">
+        <div class="when">Aug 2024 – Feb 2025</div>
+        <div>
+          <h3>Technical Consultant</h3>
+          <div class="org">Litmus7 Technologies, San Ramon, CA</div>
+          <ul>
+            <li>Led key retail integrations between POS, store fulfillment and enterprise systems.</li>
+            <li>Helped build the client's customer loyalty program.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="row">
+        <div class="when">Jun 2021 – Jul 2023</div>
+        <div>
+          <h3>Project Engineer</h3>
+          <div class="org">Wipro, Hyderabad, India</div>
+          <ul>
+            <li>Developed healthcare billing systems for Change Healthcare (MDIV and SUSHA), across two teams at once, with a 100% client acceptance rate.</li>
+            <li>Improved billing efficiency by 15%, processed 60,000+ daily claims records for 1,500+ firms, and mentored 25 developers.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="education" class="wrap" aria-labelledby="edu-h">
+    <div class="titled"><h2 id="edu-h">Education</h2><a class="here" href="/education/" aria-label="Link to Education"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p class="lede">A bachelor's in engineering and a master's in business analytics.</p>
+    <ol class="rows">
+      <li class="row">
+        <div class="when">2023 – 2024</div>
+        <div>
+          <h3>M.S. Business Analytics</h3>
+          <div class="org">Penn State Smeal College of Business, State College, PA</div>
+          <p>Analytics, data mining and decision modeling in a STEM-designated program.</p>
+        </div>
+      </li>
+      <li class="row">
+        <div class="when">2017 – 2021</div>
+        <div>
+          <h3>B.Tech Electronics and Communication Engineering</h3>
+          <div class="org">National Institute of Technology Calicut, India</div>
+          <p>Admitted with a JEE Mains score in the 99.6th percentile.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="projects" class="wrap" aria-labelledby="proj-h">
+    <div class="titled"><h2 id="proj-h">Projects</h2><a class="here" href="/projects/" aria-label="Link to Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <p class="lede">An iPhone health connector, nine live demos and three academic projects.</p>
+    <div class="group">
+      <article id="health-connector" class="card lead">
+        <div>
+          <div class="titled"><h3>From my iPhone, straight to my dashboard</h3><a class="here away" href="/projects/health-connector/" aria-label="Link to From my iPhone, straight to my dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+          <div class="meta">Personal app, with an example to try</div>
+          <p>A connector that brings Apple Health numbers to my own dashboard, with no other health service in between. Two locks guard the way in. It fills empty places, never replaces what a person typed, and every open device updates live.</p>
+          <p class="stand">The server side is live and tested. My iPhone app is in progress and has not run on a real phone yet.</p>
+          <a class="more" href="/projects/health-connector/">See how it works</a>
+        </div>
+        <ol class="path" aria-label="The way a number travels">
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 5h16a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM21 37h6M24 27l-5-5a3.5 3.5 0 0 1 5-4.5 3.5 3.5 0 0 1 5 4.5z"/></svg><span>iPhone</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 21h24a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V24a3 3 0 0 1 3-3zM15 21v-6a9 9 0 0 1 18 0v6M24 29v5"/></svg><span>First lock</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 32a8 8 0 1 0 16 0 8 8 0 1 0-16 0M22 26 39 9M31 17l6 6M36 12l4 4"/></svg><span>Second lock</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12c0-4 7-7 16-7s16 3 16 7-7 7-16 7-16-3-16-7zM8 12v24c0 4 7 7 16 7s16-3 16-7V12M8 24c0 4 7 7 16 7s16-3 16-7"/></svg><span>Own database</span></li>
+          <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 33V12a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v4M4 33h22M4 33a5 5 0 0 0 5 5h17M33 20h8a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V23a3 3 0 0 1 3-3zM36 37h2"/></svg><span>Every device</span></li>
+        </ol>
+      </article>
+    </div>
+    <div class="group" id="demos">
+      <div class="titled"><h3 class="group-h">Live demos</h3><a class="here" href="/projects/demos/" aria-label="Link to Live demos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+      <p class="group-note">Personal projects, built on my own time and not affiliated with or based on the work of any employer. Each runs on generated sample data in your browser, and every figure comes from its default run.</p>
+    <div class="cards two">
+      <article id="store-fulfillment" class="card">
+        <div class="result">100%<small>Of sample orders filled, up from 86%</small></div>
+        <div class="titled"><h3>Store and omnichannel fulfillment</h3><a class="here away" href="/projects/store-fulfillment/" aria-label="Link to Store and omnichannel fulfillment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Retail engineering, live demo</div>
+        <p>Stores fulfilling online orders: pickup in store, same-day delivery, ship from store and ship to store, with the warehouse as backup. Compared with shipping everything from the warehouse, goods travel 50.1% less far.</p>
+        <a class="more" href="/projects/store-fulfillment/">Open the live demo</a>
+      </article>
+      <article id="price-upload" class="card">
+        <div class="result">13.8×<small>Faster than one at a time</small></div>
+        <div class="titled"><h3>Concurrent price upload</h3><a class="here away" href="/projects/price-upload/" aria-label="Link to Concurrent price upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Retail engineering, live demo</div>
+        <p>A demo of bulk price uploads for 12 markets, run one batch at a time and then concurrently with a semaphore-limited worker pool. The concurrent run finishes in 28.5&nbsp;s instead of 394.3&nbsp;s, in simulated time.</p>
+        <a class="more" href="/projects/price-upload/">Open the live demo</a>
+      </article>
+      <article id="store-analytics" class="card">
+        <div class="result">+13.8%<small>Sales lift traced to a promotion</small></div>
+        <div class="titled"><h3>Store performance analytics</h3><a class="here away" href="/projects/store-analytics/" aria-label="Link to Store performance analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Retail analytics, live demo</div>
+        <p>A store dashboard over 3,120 rows of data, with a difference-in-differences test of a promotion. It estimates a +13.8% lift (95% range 7.4% to 18.9%) against the true +18% built into the data.</p>
+        <a class="more" href="/projects/store-analytics/">Open the live demo</a>
+      </article>
+      <article id="demand-forecast" class="card">
+        <div class="result">33 of 40<small>Products forecast better than the baseline</small></div>
+        <div class="titled"><h3>Demand forecasting and replenishment</h3><a class="here away" href="/projects/demand-forecast/" aria-label="Link to Demand forecasting and replenishment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Data, live demo</div>
+        <p>A pipeline that cleans messy sales data and forecasts demand with Holt-Winters, written from scratch. On weeks it never saw, its error is 18.6% against 24.3% for the baseline.</p>
+        <a class="more" href="/projects/demand-forecast/">Open the live demo</a>
+      </article>
+      <article id="personal-finance" class="card wide">
+          <div class="result">5<small>Subscriptions found on its own</small></div>
+          <div class="titled"><h3>Personal finance dashboard</h3><a class="here away" href="/projects/personal-finance/" aria-label="Link to Personal finance dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+          <div class="meta">Personal project, live demo</div>
+          <p>One page for where money goes, which charges repeat every month and how long a savings goal will take. It sorts two years of made-up transactions with keyword rules, finds recurring charges on its own and includes a what-if savings planner.</p>
+          <a class="more" href="/projects/personal-finance/">Open the live demo</a>
+        </article>
+    </div>
+    </div>
+    <div class="group" id="apps">
+      <div class="titled"><h3 class="group-h">Personal apps</h3><a class="here" href="/projects/apps/" aria-label="Link to Personal apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+      <p class="group-note">Small apps for everyday life, built on my own time. Each demo is a separate copy with made-up data, and nothing you type is stored or sent.</p>
+    <div class="cards two">
+      <article id="life-dashboard" class="card">
+        <div class="result">$103.40<small>Safe to spend today, after bills and savings</small></div>
+        <div class="titled"><h3>Life dashboard</h3><a class="here away" href="/projects/life-dashboard/" aria-label="Link to Life dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Personal app, live demo</div>
+        <p>One page that opens on today: a score for the day, the three tasks that matter and what is safe to spend. It also charts steps, sleep and weight. On the sample day the score is 70 of 100, with one task left.</p>
+        <a class="more" href="/projects/life-dashboard/">Open the live demo</a>
+      </article>
+      <article id="across-the-way" class="card">
+        <div class="result">2 of 2<small>Answers needed before either one opens</small></div>
+        <div class="titled"><h3>Across the Way</h3><a class="here away" href="/projects/across-the-way/" aria-label="Link to Across the Way"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Personal app, live demo</div>
+        <p>One question a day for two people who are apart. Each answers in private, and both answers open together. In the demo, a pretend partner called Mina answers a few seconds after you.</p>
+        <a class="more" href="/projects/across-the-way/">Open the live demo</a>
+      </article>
+      <article id="travel-map" class="card">
+        <div class="result">48,000+ mi<small>Drawn from one made-up year</small></div>
+        <div class="titled"><h3>A year of travel, on a map</h3><a class="here away" href="/projects/travel-map/" aria-label="Link to A year of travel, on a map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Personal app, live demo</div>
+        <p>An animated map built from a location export, entirely in the browser, with the home area hidden first. The made-up year has 8 trips across 7 countries, and you can draw a trip of your own.</p>
+        <a class="more" href="/projects/travel-map/">Open the live demo</a>
+      </article>
+      <article id="shop-page" class="card">
+        <div class="result">1 file<small>Holds the menu, prices, hours and rules</small></div>
+        <div class="titled"><h3>One-page shop menu</h3><a class="here away" href="/projects/shop-page/" aria-label="Link to One-page shop menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Personal app, live demo</div>
+        <p>A menu for a small food business that turns a basket into a clear WhatsApp order. There is no login, payment or server, and the whole page is a 48&nbsp;KB download.</p>
+        <a class="more" href="/projects/shop-page/">Open the live demo</a>
+      </article>
+    </div>
+    </div>
+    <div class="group" id="coursework">
+      <div class="titled"><h3 class="group-h">Research and coursework</h3><a class="here" href="/projects/coursework/" aria-label="Link to Research and coursework"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+      <p class="group-note">From grad school at Penn State and undergrad at NIT Calicut.</p>
+    <div class="cards">
+      <article id="food-waste" class="card">
+        <div class="result">23%<small>Less food waste</small></div>
+        <div class="titled"><h3>Reducing food waste at Penn State Dining</h3><a class="here" href="/projects/food-waste/" aria-label="Link to Reducing food waste at Penn State Dining"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Penn State Smeal, 2024</div>
+        <p>Team project that analyzed dining-hall waste data and built the business case for changes that cut food waste by 23%.</p>
+      </article>
+      <article id="essay-grader" class="card">
+        <div class="result">94.73%<small>Grading accuracy</small></div>
+        <div class="titled"><h3>FACToGRADE essay grader</h3><a class="here" href="/projects/essay-grader/" aria-label="Link to FACToGRADE essay grader"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">NIT Calicut, 2020–2021</div>
+        <p>NLP essay grader using LSTMs and entity detection, trained on 6,000 essays. Published at IEEE IAICT 2022.</p>
+        <a class="more" href="https://ieeexplore.ieee.org/document/9887447">Read the paper on IEEE Xplore</a>
+      </article>
+      <article id="database-design" class="card">
+        <div class="result">30K+<small>Products supported</small></div>
+        <div class="titled"><h3>E-commerce database design</h3><a class="here" href="/projects/database-design/" aria-label="Link to E-commerce database design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+        <div class="meta">Penn State Smeal, 2023</div>
+        <p>Normalized relational model with 15+ entities, built for 30,000+ products.</p>
+      </article>
+    </div>
+    </div>
+  </section>
+
+  <section id="skills" class="wrap" aria-labelledby="skills-h">
+    <div class="titled spaced"><h2 id="skills-h">Skills</h2><a class="here" href="/skills/" aria-label="Link to Skills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <dl class="specs">
+      <div><dt>System design</dt><dd>Microservices, concurrency and multithreading, event-driven systems, REST APIs</dd></div>
+      <div><dt>Languages</dt><dd>Java and Spring Boot, Python and Flask, JavaScript, SQL</dd></div>
+      <div><dt>Infrastructure</dt><dd>AWS (VPC, IAM, networking), Terraform, Docker, CI/CD</dd></div>
+      <div><dt>Data</dt><dd>Relational and NoSQL databases, data modeling, statistical analysis, TensorFlow, <span class="keep">scikit-learn</span>, Tableau, Power BI</dd></div>
+      <div><dt>Leadership</dt><dd>Technical strategy, design reviews, mentoring, agile delivery</dd></div>
+      <div><dt>Spoken</dt><dd>English, Hindi, Telugu, Odia, some French</dd></div>
+    </dl>
+  </section>
+
+  <section id="awards" class="wrap" aria-labelledby="awards-h">
+    <div class="titled spaced"><h2 id="awards-h">Awards</h2><a class="here" href="/awards/" aria-label="Link to Awards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+    <ol class="rows compact">
+      <li class="row">
+        <div class="when">Jul 2022</div>
+        <div>
+          <h3>Wipro Catalyst Award</h3>
+          <p>First-year award for delivering across two teams at once with strong ownership and customer focus.</p>
+        </div>
+      </li>
+      <li class="row">
+        <div class="when">Jan 2018</div>
+        <div>
+          <h3>Best Performer, First Prize</h3>
+          <p>First place in the quiz at the AIMER International Mathematics Conference.</p>
+        </div>
+      </li>
+      <li class="row">
+        <div class="when">Jan 2018</div>
+        <div>
+          <h3>Best Presentation Award</h3>
+          <p>For a geometry research paper at the AMTI National Mathematics Conference.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<footer id="contact" class="wrap">
+  <div class="titled mid"><h2>Let's talk.</h2><a class="here" href="/contact/" aria-label="Link to Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/></svg></a></div>
+  <p class="lede">Open to conversations about scalable systems and retail engineering.</p>
+  <div class="ctas">
+    <a class="btn btn-primary" href="mailto:vinaykumarpatnaik@gmail.com">Email me</a>
+    <a class="btn btn-ghost" href="https://www.linkedin.com/in/vinay-kumar-patnaik">LinkedIn</a>
+  </div>
+  <p class="addr">vinaykumarpatnaik@gmail.com</p>
+  <div class="fine">© 2026 Vinay Kumar Patnaik. Personal site; views and projects are my own. Company names are trademarks of their owners and are used only to describe my roles.</div>
+</footer>
+
+<script src="/home.js"></script>
+<script src="/projects/links.js"></script>
+</body>
+</html>
